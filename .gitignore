@@ -13,3 +13,7 @@ backups/
 
 # Template documentation
 davies-mainfiles/documentation/
+
+# Private team data — never commit
+team-dashboard/data/users.csv
+**/users.csv
