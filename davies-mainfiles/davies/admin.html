@@ -19,8 +19,8 @@ button{cursor:pointer}.primary{background:#2a246b}.row{display:flex;gap:8px;alig
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script>
-firebase.initializeApp({apiKey:"AIzaSyBmZunkY4NfJXJyNNxE0WpwNpDBW51P0xQ",authDomain:"jcru-accounts.firebaseapp.com",projectId:"jcru-accounts",appId:"1:126211401022:web:f2456c7e1b81ecc9edb86f"});
+<script src="https://accounts.jcru.in/js/firebase-config.js"></script>
+<script>firebase.initializeApp(window.FIREBASE_CONFIG);
 const ALLOW=["jycristin@gmail.com"],db=firebase.firestore(),$=id=>document.getElementById(id);
 let state=null,seed=null;
 $("login").onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
