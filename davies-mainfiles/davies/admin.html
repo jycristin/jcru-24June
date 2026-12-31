@@ -160,17 +160,17 @@ async function processLogoFile(file){
    const n=a.name.toLowerCase(),v=a.value.trim();
    if(n.startsWith("on")||((n==="href"||n.endsWith(":href"))&&!v.startsWith("#"))||/javascript:|url\s*\(/i.test(v))e.removeAttribute(a.name)})});
   const out="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(doc.querySelector("svg")));
-  if(out.length>MAX_LOGO_CHARS)throw new Error("SVG is too large after cleaning — simplify it or upload PNG/WebP");
+  if(out.length>MAX_LOGO_CHARS)throw new Error("SVG is too large after cleaning — simplify it or upload PNG, WebP, JPG, AVIF, GIF, BMP or TIFF");
   return out}
- if(!["png","jpg","jpeg","webp"].includes(ext)&&!file.type.startsWith("image/"))
-  throw new Error("Upload a PNG, JPG, WebP or SVG logo");
+ if(!["png","jpg","jpeg","webp","avif","gif","bmp","tif","tiff"].includes(ext)&&!file.type.startsWith("image/"))
+  throw new Error("Upload a PNG, SVG, WebP, JPG, AVIF, GIF, BMP or TIFF logo");
  const bmp=await createImageBitmap(file).catch(()=>null);
  let img=bmp;
  if(!img){img=new Image();const u=URL.createObjectURL(file);
-  await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("That image could not be read"));img.src=u});
+  await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("This browser could not decode that "+(ext?ext.toUpperCase():"image")+" file — try PNG, SVG, WebP or JPG"));img.src=u});
   URL.revokeObjectURL(u)}
  const iw=img.width,ih=img.height;
- if(!iw||!ih)throw new Error("That image could not be read");
+ if(!iw||!ih)throw new Error("This browser could not decode that "+(ext?ext.toUpperCase():"image")+" file — try PNG, SVG, WebP or JPG");
  let scale=Math.min(1,1000/iw,400/ih);
  for(let attempt=0;attempt<8;attempt++){
   const c=document.createElement("canvas");
@@ -185,7 +185,7 @@ async function processLogoFile(file){
 // Partner logos: fully automatic — trim transparent/white borders, strip white
 // background, resize. Overlay adds the strip padding (40px top/bottom, 48px sides).
 async function processPartnerLogoFile(file){
- if(!file)throw new Error("Choose a PNG or SVG logo");
+ if(!file)throw new Error("Choose a logo file");
  if(file.size>5*1024*1024)throw new Error("Logo is over 5 MB — choose a smaller file");
  const ext=(file.name.split(".").pop()||"").toLowerCase();
  if(ext==="svg"||file.type==="image/svg+xml"){
@@ -217,16 +217,16 @@ async function processPartnerLogoFile(file){
     svg.removeAttribute("width");svg.removeAttribute("height")}
   }catch(e){}
   const out="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg));
-  if(out.length>MAX_LOGO_CHARS)throw new Error("SVG is too large after cleaning — simplify it or upload PNG");
+  if(out.length>MAX_LOGO_CHARS)throw new Error("SVG is too large after cleaning — simplify it or upload PNG, WebP, JPG, AVIF, GIF, BMP or TIFF");
   return out}
- if(ext!=="png"&&file.type!=="image/png")throw new Error("Upload a PNG or SVG logo");
+ if(!["png","webp","jpg","jpeg","avif","gif","bmp","tif","tiff"].includes(ext)&&!file.type.startsWith("image/"))throw new Error("Upload a PNG, SVG, WebP, JPG, AVIF, GIF, BMP or TIFF logo");
  const bmp=await createImageBitmap(file).catch(()=>null);
  let img=bmp;
  if(!img){img=new Image();const u=URL.createObjectURL(file);
-  await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("That image could not be read"));img.src=u});
+  await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("This browser could not decode that "+(ext?ext.toUpperCase():"image")+" file — try PNG, SVG, WebP or JPG"));img.src=u});
   URL.revokeObjectURL(u)}
  const iw=img.width,ih=img.height;
- if(!iw||!ih)throw new Error("That image could not be read");
+ if(!iw||!ih)throw new Error("This browser could not decode that "+(ext?ext.toUpperCase():"image")+" file — try PNG, SVG, WebP or JPG");
  // Scan at capped resolution to find artwork bounds (ignore transparent + near-white)
  const scanScale=Math.min(1,1600/Math.max(iw,ih));
  const sw=Math.max(1,Math.round(iw*scanScale)),sh=Math.max(1,Math.round(ih*scanScale));
@@ -313,15 +313,15 @@ async function processTestimonialLogoFile(file){
   const out="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg));
   if(out.length>MAX_LOGO_CHARS)throw new Error("SVG is too large after cleaning — simplify it or upload PNG");
   return out}
- if(!["png","jpg","jpeg","webp"].includes(ext)&&!file.type.startsWith("image/"))
-  throw new Error("Upload a PNG, SVG, JPG or WebP logo");
+ if(!["png","jpg","jpeg","webp","avif","gif","bmp","tif","tiff"].includes(ext)&&!file.type.startsWith("image/"))
+  throw new Error("Upload a PNG, SVG, WebP, JPG, AVIF, GIF, BMP or TIFF logo");
  const bmp=await createImageBitmap(file).catch(()=>null);
  let img=bmp;
  if(!img){img=new Image();const u=URL.createObjectURL(file);
-  await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("That image could not be read"));img.src=u});
+  await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("This browser could not decode that "+(ext?ext.toUpperCase():"image")+" file — try PNG, SVG, WebP or JPG"));img.src=u});
   URL.revokeObjectURL(u)}
  const iw=img.width,ih=img.height;
- if(!iw||!ih)throw new Error("That image could not be read");
+ if(!iw||!ih)throw new Error("This browser could not decode that "+(ext?ext.toUpperCase():"image")+" file — try PNG, SVG, WebP or JPG");
  const scanScale=Math.min(1,1600/Math.max(iw,ih));
  const sw=Math.max(1,Math.round(iw*scanScale)),sh=Math.max(1,Math.round(ih*scanScale));
  const sc=document.createElement("canvas");sc.width=sw;sc.height=sh;
@@ -362,7 +362,7 @@ async function processTestimonialLogoFile(file){
   scale*=.7}
  throw new Error("Logo is still too large after compression — upload a simpler/smaller logo")}
 function prettyNameFromFile(n){return n.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ")
- .replace(/\b(logo|final|new|copy|transparent|white|black|color|colour|vector|png|svg)\b/gi,"")
+ .replace(/\b(logo|final|new|copy|transparent|white|black|color|colour|vector|png|svg|webp|jpg|jpeg|avif|gif|bmp|tif|tiff)\b/gi,"")
  .replace(/\s+/g," ").trim().replace(/\b\w/g,c=>c.toUpperCase())}
 function addForm(page){
  const wrap=document.createElement("div");wrap.hidden=true;wrap.className="row add-form";
@@ -370,14 +370,14 @@ function addForm(page){
  if(page==="partners"){
   const name=field("input","Partner name (auto-filled from file — edit if needed)");
   const file=document.createElement("input");file.type="file";
-  file.accept="image/png,image/svg+xml,.png,.svg";
-  file.setAttribute("aria-label","Upload partner logo PNG or SVG");
+  file.accept="image/png,image/svg+xml,image/webp,image/jpeg,image/avif,image/gif,image/bmp,image/tiff,.png,.svg,.webp,.jpg,.jpeg,.avif,.gif,.bmp,.tif,.tiff";
+  file.setAttribute("aria-label","Upload partner logo");
   const preview=document.createElement("img");preview.className="logo-preview";preview.alt="Logo preview";preview.hidden=true;
   const note=document.createElement("small");
-  const hint="Just upload a PNG or SVG — borders trimmed, background removed, size and spacing matched automatically. Max 5 MB.";
+  const hint="Just upload PNG, SVG, WebP, JPG, AVIF, GIF, BMP or TIFF — borders trimmed, background removed, size and spacing matched automatically. Max 5 MB. TIFF/BMP/AVIF depend on browser support.";
   note.textContent=hint;
   const mock=document.createElement("div");mock.className="logo-mockup";
-  mock.innerHTML='<div class="strip"><img class="ref" src="assets/images/brand/infosys.svg" alt="Infosys reference"><img class="candidate" alt="Your logo mockup" hidden><img class="ref" src="assets/images/brand/myntra.svg" alt="Myntra reference"></div><div class="guide"><span>40px top space</span><span>120px strip · logo artwork max 40px high</span><span>40px bottom space</span></div><small>Preview at exact home-page strip size, between Infosys and Myntra. No preparation needed — transparent or white-background PNG/SVG both work.</small>';
+  mock.innerHTML='<div class="strip"><img class="ref" src="assets/images/brand/infosys.svg" alt="Infosys reference"><img class="candidate" alt="Your logo mockup" hidden><img class="ref" src="assets/images/brand/myntra.svg" alt="Myntra reference"></div><div class="guide"><span>40px top space</span><span>120px strip · logo artwork max 40px high</span><span>40px bottom space</span></div><small>Preview at exact home-page strip size, between Infosys and Myntra. No preparation needed — transparent or white-background logos both work.</small>';
   const candidate=mock.querySelector(".candidate");
   const showMock=src=>{candidate.hidden=!src;if(src)candidate.src=src};
   let uploadedLogo="";
@@ -391,7 +391,7 @@ function addForm(page){
     add.disabled=false}
    catch(e){file.value="";note.textContent=e.message}};
   add.onclick=async()=>{
-   if(!uploadedLogo){alert("Upload a PNG or SVG logo first");return}
+   if(!uploadedLogo){alert("Upload a logo first");return}
    if(!name.value.trim()||!slugify(name.value)){alert("Enter a partner name with letters or numbers");return}
    add.disabled=true;
    const before=cloneState(state);
@@ -403,16 +403,16 @@ function addForm(page){
   const name=field("input","Name"),role=field("input","Role / company"),quote=field("textarea","Testimonial quote");
   const photo=field("input","\u2026or logo/photo URL / path");
   const file=document.createElement("input");file.type="file";
-  file.accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg";
+  file.accept="image/png,image/svg+xml,image/webp,image/jpeg,image/avif,image/gif,image/bmp,image/tiff,.png,.svg,.webp,.jpg,.jpeg,.avif,.gif,.bmp,.tif,.tiff";
   file.setAttribute("aria-label","Upload testimonial logo or photo");
   const preview=document.createElement("img");preview.className="logo-preview";preview.alt="Logo/photo preview";preview.hidden=true;
-  const note=document.createElement("small");note.textContent="Just upload the logo (PNG/SVG/JPG/WebP, max 5 MB) — it turns white on transparent, trimmed and padded automatically";
+  const note=document.createElement("small");note.textContent="Just upload the logo (PNG, SVG, WebP, JPG, AVIF, GIF, BMP or TIFF, max 5 MB) — it turns white on transparent, trimmed and padded automatically";
   let uploadedPhoto="";
   const mock=document.createElement("div");mock.className="testi-mockup";mock.hidden=true;
   mock.innerHTML='<img alt="Testimonial logo mockup"><small>Preview at exact testimonial size (75px high) on the dark slide — white logo, transparent background.</small>';
   const mockImg=mock.querySelector("img");
   file.onchange=async()=>{const f=file.files[0];uploadedPhoto="";preview.hidden=true;
-   if(!f){note.textContent="Just upload the logo (PNG/SVG/JPG/WebP, max 5 MB) — it turns white on transparent, trimmed and padded automatically";mock.hidden=true;return}
+   if(!f){note.textContent="Just upload the logo (PNG, SVG, WebP, JPG, AVIF, GIF, BMP or TIFF, max 5 MB) — it turns white on transparent, trimmed and padded automatically";mock.hidden=true;return}
    add.disabled=true;note.textContent="Processing image\u2026";
    try{uploadedPhoto=await processTestimonialLogoFile(f);preview.src=uploadedPhoto;preview.hidden=false;mockImg.src=uploadedPhoto;mock.hidden=false;
     note.textContent="Ready \u2713 white on transparent, trimmed & padded ("+Math.round(uploadedPhoto.length*3/4/1024)+" KB stored)"}
