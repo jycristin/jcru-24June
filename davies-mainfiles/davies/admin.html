@@ -4,7 +4,8 @@
 <style>body{font-family:system-ui;margin:0;background:#0e0e12;color:#eee}main{max-width:900px;margin:auto;padding:20px}
 button,input,select,textarea{font:inherit;padding:10px;border-radius:10px;border:1px solid #444;background:#1a1a22;color:#eee}
 button{cursor:pointer}.primary{background:#2a246b}.row{display:flex;gap:8px;align-items:center;background:#17171f;padding:10px;margin:6px 0;border-radius:12px}
-.row img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.row img.partner-thumb,.row img.logo-preview{width:auto;max-width:170px;height:56px;aspect-ratio:auto;object-fit:contain;background:#f4f4f6;padding:6px;box-sizing:border-box}input[type=file]{max-width:230px}.drag-handle{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:10px 8px;color:#999;font-size:18px;line-height:1}.drag-handle:active{cursor:grabbing}.grow{flex:1}small{color:#aaa}h2{margin-top:32px}.row.hidden-item{opacity:.55}.row.hidden-item select{opacity:1}.row.dragging,.row.hidden-item.dragging{position:fixed;z-index:1000;opacity:1;margin:0;box-sizing:border-box;pointer-events:none;touch-action:none;box-shadow:0 12px 32px rgba(0,0,0,.65);outline:1px solid #4a44a0}.drag-placeholder{border:2px dashed #4a44a0;background:rgba(74,68,160,.14);border-radius:12px;margin:6px 0;box-sizing:border-box}body.drag-active{cursor:grabbing;user-select:none;-webkit-user-select:none}@media(max-width:760px){.row{flex-wrap:wrap}.row input,.row select{flex:1 1 160px}}</style></head>
+.row img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.row img.partner-thumb,.row img.logo-preview{width:auto;max-width:170px;height:56px;aspect-ratio:auto;object-fit:contain;background:#f4f4f6;padding:6px;box-sizing:border-box}input[type=file]{max-width:230px}.drag-handle{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:10px 8px;color:#999;font-size:18px;line-height:1}.drag-handle:active{cursor:grabbing}.grow{flex:1}small{color:#aaa}h2{margin-top:32px}.row.hidden-item{opacity:.55}.row.hidden-item select{opacity:1}.row.dragging,.row.hidden-item.dragging{position:fixed;z-index:1000;opacity:1;margin:0;box-sizing:border-box;pointer-events:none;touch-action:none;box-shadow:0 12px 32px rgba(0,0,0,.65);outline:1px solid #4a44a0}.drag-placeholder{border:2px dashed #4a44a0;background:rgba(74,68,160,.14);border-radius:12px;margin:6px 0;box-sizing:border-box}body.drag-active{cursor:grabbing;user-select:none;-webkit-user-select:none}dialog{border:1px solid #444;border-radius:18px;background:#14141c;color:#eee;padding:0;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 32px)}dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 0}.modal-head h2{margin:0}.modal-body{padding:16px 20px 20px}.modal-body .add-form{margin:0;flex-wrap:wrap}.modal-body .add-form>*{flex:1 1 210px}.modal-body .add-form button,.modal-body .add-form select{flex:0 1 auto}.logo-mockup{flex:1 1 100%!important;background:#fff;color:#333;border-radius:12px;padding:12px;overflow-x:auto}.logo-mockup .strip{height:120px;display:flex;align-items:center;justify-content:center;min-width:560px;position:relative;background:repeating-linear-gradient(to bottom,#fff 0 39px,#e8e8f2 39px 40px,#fff 40px 80px,#e8e8f2 80px 81px,#fff 81px 120px)}.logo-mockup .ref{height:120px;width:auto}.logo-mockup .candidate{height:120px;width:auto;max-width:456px;box-sizing:border-box;padding:40px 48px;object-fit:contain}.logo-mockup .guide{font-size:12px;color:#555;display:flex;justify-content:space-between;margin-top:8px}.logo-mockup small{color:#555;display:block;margin-top:6px;line-height:1.45}
+@media(max-width:760px){.row{flex-wrap:wrap}.row input,.row select{flex:1 1 160px}}</style></head>
 <body><main><h1>Jcru Site Admin</h1><p id="status">Checking sign-in…</p>
 <button id="login" class="primary" hidden>Sign in with Google</button>
 <button id="logout" hidden>Sign out</button>
@@ -107,11 +108,16 @@ function addForm(page){
   file.setAttribute("aria-label","Upload partner logo");
   const preview=document.createElement("img");preview.className="logo-preview";preview.alt="Logo preview";preview.hidden=true;
   const note=document.createElement("small");note.textContent="Upload logo (PNG/JPG/WebP/SVG, max 5 MB, auto-compressed)";
+  const mock=document.createElement("div");mock.className="logo-mockup";
+  mock.innerHTML='<div class="strip"><img class="ref" src="assets/images/brand/infosys.svg" alt="Infosys reference"><img class="candidate" alt="Your logo mockup" hidden><img class="ref" src="assets/images/brand/myntra.svg" alt="Myntra reference"></div><div class="guide"><span>40px top space</span><span>120px strip · logo artwork max 40px high</span><span>40px bottom space</span></div><small>Exact home-page strip size, shown between Infosys and Myntra. Recommended upload: trimmed transparent PNG/SVG, at least 1000px wide (height auto). Do not add blank space around artwork — 40px top/bottom and 48px side space are added automatically to match existing logos.</small>';
+  const candidate=mock.querySelector(".candidate");
+  const showMock=src=>{candidate.hidden=!src;if(src)candidate.src=src};
+  logo.oninput=()=>{if(!uploadedLogo)showMock(logo.value.trim())};
   let uploadedLogo="";
   file.onchange=async()=>{const f=file.files[0];uploadedLogo="";preview.hidden=true;
    if(!f){note.textContent="Upload logo (PNG/JPG/WebP/SVG, max 5 MB, auto-compressed)";return}
    add.disabled=true;note.textContent="Processing logo…";
-   try{uploadedLogo=await processLogoFile(f);preview.src=uploadedLogo;preview.hidden=false;
+   try{uploadedLogo=await processLogoFile(f);preview.src=uploadedLogo;preview.hidden=false;showMock(uploadedLogo);
     note.textContent="Logo ready ✓ ("+Math.round(uploadedLogo.length*3/4/1024)+" KB stored)";
     if(!name.value.trim())name.value=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").trim()}
    catch(e){file.value="";note.textContent=e.message}
@@ -120,7 +126,7 @@ function addForm(page){
    if(!name.value.trim()||!logoUrl){alert("Enter partner name and upload a logo (or paste a logo URL/path)");return}
    if(!slugify(name.value)){alert("Enter a partner name with letters or numbers");return}
    upsertItem(page,slugify(name.value),{title:name.value.trim(),logoUrl},vis.value==="reveal");render()};
-  wrap.append(name,file,preview,note,logo,vis,add);
+  wrap.append(name,file,preview,note,mock,logo,vis,add);
  }else if(page==="testimonials"){
   const name=field("input","Name"),role=field("input","Role / company"),quote=field("textarea","Testimonial quote");
   const photo=field("input","\u2026or logo/photo URL / path");
@@ -219,9 +225,19 @@ function makeDraggable(row,page,key){
  return handle}
 function section(title,page,thumb){const key=ORDER_KEYS[page],d=document.createElement("div");
  const h=document.createElement("h2");h.textContent=title;d.appendChild(h);
- const form=addForm(page),toggle=document.createElement("button");toggle.className="primary";
- toggle.textContent="Add to "+title;toggle.onclick=()=>{form.hidden=!form.hidden};
- d.append(toggle,form);
+ const form=addForm(page);form.hidden=false;
+ const toggle=document.createElement("button");toggle.className="primary";
+ toggle.textContent="Add to "+title;
+ const dialog=document.createElement("dialog");dialog.setAttribute("aria-label","Add to "+title);
+ const head=document.createElement("div");head.className="modal-head";
+ const mh=document.createElement("h2");mh.textContent="Add to "+title;
+ const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Close");
+ close.onclick=()=>dialog.close();head.append(mh,close);
+ const body=document.createElement("div");body.className="modal-body";body.appendChild(form);
+ dialog.append(head,body);
+ dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});
+ toggle.onclick=()=>{dialog.showModal();const first=form.querySelector("input,textarea,select");if(first)first.focus()};
+ d.append(toggle,dialog);
  (state[key]||[]).forEach((k,i)=>{const r=document.createElement("div");
   r.className="row"+(isHidden(page,k)?" hidden-item":"");r.dataset.key=k;r.dataset.page=page;
   r.appendChild(makeDraggable(r,page,key));
@@ -238,7 +254,7 @@ function section(title,page,thumb){const key=ORDER_KEYS[page],d=document.createE
    b.onclick=()=>{const a=state[key],j=i+dir;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render()};r.appendChild(b)});
   r.appendChild(visibilitySelect(page,k));
   d.appendChild(r)});return d}
-function render(){const s=$("sections");s.innerHTML="";
+function render(){document.querySelectorAll("dialog[open]").forEach(d=>d.close());const s=$("sections");s.innerHTML="";
  s.append(section("Works videos","works",1),section("Private works videos","workspvt",1),
  section("Selected Work (home)","selected",1),section("Partners","partners"),
  section("Testimonials","testimonials"))}

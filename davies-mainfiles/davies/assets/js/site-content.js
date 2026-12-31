@@ -92,7 +92,7 @@
         var img = document.createElement("img");
         img.src = v.logoUrl; img.alt = v.title || ""; img.loading = "lazy"; img.decoding = "async";
         img.setAttribute("data-partner-id", v.id);
-        img.style.cssText = "height:120px;width:auto;max-width:360px;object-fit:contain;border:none;display:inline-block";
+        img.style.cssText = "height:120px;width:auto;max-width:456px;box-sizing:border-box;padding:40px 48px;object-fit:contain;border:none;display:inline-block";
         parent.appendChild(img); imgs.push(img);
       });
     });
