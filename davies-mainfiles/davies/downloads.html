@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instagram Downloads | Jcru Studio</title>
+<meta name="description" content="Free tools from Jcru Studio, as shared on Instagram. Fix Premiere Pro exports stuck on Encoding Preprocessing / XMP processing.">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{--bg:#0b0b10;--card:#16161f;--line:#262633;--text:#f2f2f5;--muted:#a7a7b5;--accent:#5b6cff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+  main{max-width:720px;margin:0 auto;padding:48px 20px 72px}
+  .brand{font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--muted)}
+  h1{font-size:clamp(30px,6vw,44px);line-height:1.15;margin:10px 0 8px}
+  .sub{color:var(--muted);margin:0 0 32px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;margin-bottom:20px}
+  .card h2{margin:0 0 6px;font-size:22px}
+  .card p{color:var(--muted);margin:0 0 16px}
+  .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:999px;border:0;font-size:16px;cursor:pointer}
+  .btn:hover{filter:brightness(1.12)}
+  .btn.secondary{background:transparent;border:1px solid var(--line);color:var(--text);margin-left:8px}
+  ol,ul{padding-left:22px;color:var(--muted)}
+  ol li,ul li{margin:6px 0}
+  code{background:#22222e;padding:2px 7px;border-radius:6px;font-size:.92em;color:var(--text)}
+  strong{color:var(--text)}
+  .warn{border-left:3px solid #e0a100;padding:4px 0 4px 14px}
+  footer{color:var(--muted);font-size:14px;margin-top:36px;text-align:center}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Jcru Studio</div>
+  <h1>Instagram Downloads</h1>
+  <p class="sub">Free tools we share on Instagram, in one place.</p>
+
+  <section class="card">
+    <h2>Premiere export stuck on “XMP processing”?</h2>
+    <p>If Media Encoder hangs at <strong>Encoding Preprocessing / Performing XMP processing</strong>, your reused MP4s probably carry huge XMP edit-history data. These free macOS tools find the clips with big XMP (over 100&nbsp;KB) and remove it <strong>without re-rendering</strong> — same quality, same filename, so Premiere links stay valid.</p>
+    <button class="btn" id="zipBtn" type="button">Download all (.zip)</button>
+    <a class="btn secondary" href="downloads/Clean-XMP-This-Folder.command" download>Clean-XMP-This-Folder</a>
+    <p style="margin-top:14px;font-size:14px">Also included in the zip: <a href="downloads/Scan-XMP-Clips.command" download style="color:var(--muted)">Scan-XMP-Clips</a> (read-only scan) and <a href="downloads/Clean-Big-XMP-InPlace.command" download style="color:var(--muted)">Clean-Big-XMP-InPlace</a> (advanced).</p>
+  </section>
+
+  <section class="card">
+    <h2>How to use — the easy way</h2>
+    <ol>
+      <li>Download and unzip. Put <code>Clean-XMP-This-Folder.command</code> <strong>inside your footage folder</strong>.</li>
+      <li><strong>Close Premiere Pro</strong>, then double-click the file.</li>
+      <li>It scans first and changes nothing. It lists clips with big XMP, biggest first.</li>
+      <li>Type <strong>Y</strong> to clean only those clips, or <strong>N</strong> to cancel with nothing changed. Originals are backed up to a sibling <code>-xmp-backup</code> folder before anything is touched.</li>
+      <li>Reopen Premiere and export. Delete the backup folder once your export works.</li>
+    </ol>
+    <p>Needs ffmpeg once (free): open Terminal and run <code>brew install ffmpeg</code>. The tool tells you if it is missing and changes nothing.</p>
+  </section>
+
+  <section class="card">
+    <h2>If macOS blocks the first double-click</h2>
+    <p>This is normal for downloaded scripts — macOS does not know us yet.</p>
+    <ol>
+      <li><strong>Right-click</strong> (or Control-click) the <code>.command</code> file → <strong>Open</strong> → <strong>Open</strong> again in the dialog.</li>
+      <li>If it is still blocked: open <strong>System Settings → Privacy &amp; Security</strong>, scroll down to the message about the blocked file, click <strong>Open Anyway</strong>, then double-click the file again and confirm <strong>Open</strong>.</li>
+    </ol>
+    <p>You only need to do this once per file.</p>
+  </section>
+
+  <section class="card">
+    <h2>Stay safe</h2>
+    <ul>
+      <li class="warn"><strong>Duplicate your media folder first</strong> if the footage is irreplaceable, and keep the backup folder until your export is confirmed.</li>
+      <li>Run the scan first — most projects only have a few problem clips.</li>
+      <li>Never run the advanced <code>Clean-Big-XMP-InPlace</code> tool on your only copy; it overwrites in place.</li>
+      <li>These tools only remove XMP/uuid metadata. Video and audio streams are copied, never re-encoded.</li>
+    </ul>
+  </section>
+
+  <footer>© Jcru Studio <span class="jcru-year">2026</span> · <a href="/">jcru.in</a></footer>
+</main>
+<script>document.querySelector('.jcru-year').textContent=new Date().getFullYear();</script>
+<script>
+// Builds the .zip in your browser from the files hosted here, so the
+// .command files keep their executable permission after unzipping.
+(function(){
+  var FILES=[
+    {name:'Clean-XMP-This-Folder.command',url:'downloads/Clean-XMP-This-Folder.command',exec:true},
+    {name:'Scan-XMP-Clips.command',url:'downloads/Scan-XMP-Clips.command',exec:true},
+    {name:'Clean-Big-XMP-InPlace.command',url:'downloads/Clean-Big-XMP-InPlace.command',exec:true},
+    {name:'README.md',url:'downloads/README.md',exec:false}
+  ];
+  var crcTable=null;
+  function crc32(bytes){
+    if(!crcTable){crcTable=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);crcTable[n]=c>>>0;}}
+    var crc=0xFFFFFFFF;
+    for(var i=0;i<bytes.length;i++)crc=crcTable[(crc^bytes[i])&0xFF]^(crc>>>8);
+    return (crc^0xFFFFFFFF)>>>0;
+  }
+  function buildZip(entries){
+    var enc=new TextEncoder(),chunks=[],central=[],offset=0;
+    entries.forEach(function(e){
+      var name=enc.encode('jcru-xmp-tools/'+e.name),data=e.data,crc=crc32(data);
+      var local=new DataView(new ArrayBuffer(30));
+      local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);
+      local.setUint16(8,0,true); // stored, no compression
+      local.setUint32(14,crc,true);local.setUint32(18,data.length,true);local.setUint32(22,data.length,true);
+      local.setUint16(26,name.length,true);
+      chunks.push(new Uint8Array(local.buffer),name,data);
+      var cen=new DataView(new ArrayBuffer(46));
+      cen.setUint32(0,0x02014b50,true);cen.setUint16(4,0x0314,true);cen.setUint16(6,20,true);
+      cen.setUint32(16,crc,true);cen.setUint32(20,data.length,true);cen.setUint32(24,data.length,true);
+      cen.setUint16(28,name.length,true);
+      cen.setUint32(38,((e.exec?0o100755:0o100644)<<16)>>>0,true);
+      cen.setUint32(42,offset,true);
+      central.push(new Uint8Array(cen.buffer),name);
+      offset+=30+name.length+data.length;
+    });
+    var centralSize=central.reduce(function(s,c){return s+c.length;},0);
+    var end=new DataView(new ArrayBuffer(22));
+    end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
+    end.setUint32(12,centralSize,true);end.setUint32(16,offset,true);
+    return new Blob(chunks.concat(central,[new Uint8Array(end.buffer)]),{type:'application/zip'});
+  }
+  document.getElementById('zipBtn').addEventListener('click',function(){
+    var btn=this;btn.disabled=true;btn.textContent='Preparing…';
+    Promise.all(FILES.map(function(f){
+      return fetch(f.url).then(function(r){if(!r.ok)throw new Error(f.url);return r.arrayBuffer();})
+        .then(function(buf){return {name:f.name,exec:f.exec,data:new Uint8Array(buf)};});
+    })).then(function(entries){
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(buildZip(entries));
+      a.download='jcru-xmp-tools.zip';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+      btn.disabled=false;btn.textContent='Download all (.zip)';
+    }).catch(function(){
+      btn.disabled=false;btn.textContent='Download all (.zip)';
+      alert('Sorry, the zip could not be prepared. Please use the individual download links instead.');
+    });
+  });
+})();
+</script>
+</body>
+</html>
