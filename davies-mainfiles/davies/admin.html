@@ -5,6 +5,10 @@
 button,input,select,textarea{font:inherit;padding:10px;border-radius:10px;border:1px solid #444;background:#1a1a22;color:#eee}
 button{cursor:pointer}.primary{background:#2a246b}.row{display:flex;gap:8px;align-items:center;background:#17171f;padding:10px;margin:6px 0;border-radius:12px}
 .row img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.row img.partner-thumb,.row img.logo-preview{width:auto;max-width:170px;height:56px;aspect-ratio:auto;object-fit:contain;background:#f4f4f6;padding:6px;box-sizing:border-box}input[type=file]{max-width:230px}.drag-handle{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:10px 8px;color:#999;font-size:18px;line-height:1}.drag-handle:active{cursor:grabbing}.grow{flex:1}small{color:#aaa}h2{margin-top:32px}.row.hidden-item{opacity:.55}.row.hidden-item select{opacity:1}.row.dragging,.row.hidden-item.dragging{position:fixed;z-index:1000;opacity:1;margin:0;box-sizing:border-box;pointer-events:none;touch-action:none;box-shadow:0 12px 32px rgba(0,0,0,.65);outline:1px solid #4a44a0}.drag-placeholder{border:2px dashed #4a44a0;background:rgba(74,68,160,.14);border-radius:12px;margin:6px 0;box-sizing:border-box}body.drag-active{cursor:grabbing;user-select:none;-webkit-user-select:none}dialog{border:1px solid #444;border-radius:18px;background:#14141c;color:#eee;padding:0;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 32px)}dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 0}.modal-head h2{margin:0}.modal-body{padding:16px 20px 20px}.modal-body .add-form{margin:0;flex-wrap:wrap}.modal-body .add-form>*{flex:1 1 210px}.modal-body .add-form button,.modal-body .add-form select{flex:0 1 auto}.undo-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 6px}.undo-bar button:disabled{opacity:.4;cursor:default}#history-wrap{margin:6px 0 14px}#history-wrap summary{cursor:pointer;color:#bbb;padding:6px 0}.history-row{display:flex;gap:8px;align-items:center;background:#17171f;padding:8px 10px;margin:5px 0;border-radius:10px}.history-row.current{outline:1px solid #4a44a0}.history-row.future{opacity:.5}.row img.testi-thumb{background:#14141c}.testi-mockup{flex:1 1 100%!important;background:#14141c;border:1px solid #333;border-radius:12px;padding:14px;text-align:center}.testi-mockup img{height:75px;width:auto;max-width:280px;object-fit:contain}.testi-mockup small{display:block;color:#999;margin-top:8px;line-height:1.45}.delete-btn{color:#ff8a8a;border-color:#6e2b2b;background:transparent}.delete-btn:hover{background:#3a1414}.also-add{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.also-check{display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}.also-check input{width:17px;height:17px;accent-color:#4a44a0}.logo-mockup{flex:1 1 100%!important;background:#fff;color:#333;border-radius:12px;padding:12px;overflow-x:auto}.logo-mockup .strip{height:120px;display:flex;align-items:center;justify-content:center;min-width:560px;position:relative;background:repeating-linear-gradient(to bottom,#fff 0 39px,#e8e8f2 39px 40px,#fff 40px 80px,#e8e8f2 80px 81px,#fff 81px 120px)}.logo-mockup .ref{height:120px;width:auto}.logo-mockup .candidate{height:120px;width:auto;max-width:456px;box-sizing:border-box;padding:40px 48px;object-fit:contain}.logo-mockup .guide{font-size:12px;color:#555;display:flex;justify-content:space-between;margin-top:8px}.logo-mockup small{color:#555;display:block;margin-top:6px;line-height:1.45}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);z-index:2000;max-width:min(92vw,560px);padding:14px 20px;border-radius:14px;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.success{background:#14532d;color:#dcfce7;border:1px solid #22c55e}
+#toast.error{background:#5b1414;color:#fee2e2;border:1px solid #ef4444}
 @media(max-width:760px){.row{flex-wrap:wrap}.row input,.row select{flex:1 1 160px}}</style></head>
 <body><main><h1>Jcru Site Admin</h1><p id="status">Checking sign-in…</p>
 <button id="login" class="primary" hidden>Sign in with Google</button>
@@ -15,6 +19,7 @@ button{cursor:pointer}.primary{background:#2a246b}.row{display:flex;gap:8px;alig
 <div id="sections"></div>
 <p><button id="publish" class="primary">Publish changes</button> <small>Live site updates on next page load.</small></p>
 </div></main>
+<div id="toast" role="status" aria-live="polite"></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -562,18 +567,39 @@ function render(){document.querySelectorAll("dialog[open]").forEach(d=>d.close()
  s.append(section("Works videos","works",1),section("Private works videos","workspvt",1),
  section("Selected Work (home)","selected",1),section("Partners","partners"),
  section("Testimonials","testimonials"))}
+let toastTimer=null;
+function showToast(message,type){
+ const t=$("toast");if(!t)return;
+ t.textContent=message;t.className="show "+(type==="error"?"error":"success");
+ t.setAttribute("role",type==="error"?"alert":"status");
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>{t.className=""},type==="error"?6500:4000)}
+function canonValue(v){
+ if(v===undefined)return undefined;
+ if(v===null||typeof v!=="object")return v;
+ if(Array.isArray(v))return v.map(x=>{const c=canonValue(x);return c===undefined?null:c});
+ const out={};Object.keys(v).sort().forEach(k=>{const c=canonValue(v[k]);if(c!==undefined)out[k]=c});
+ return out}
 async function publishState(){state.updatedAt=new Date().toISOString();
  state.updatedBy=firebase.auth().currentUser.email;
- if(JSON.stringify(state).length>950000){$("status").textContent="Too much uploaded-logo data to publish — remove/replace a large logo first.";return false}
+ if(JSON.stringify(state).length>950000){
+  const msg="Too much uploaded-logo data to publish — remove/replace a large logo first.";
+  $("status").textContent=msg;showToast("✗ Not published — "+msg,"error");return false}
  try{await db.doc("siteContent/published").set(state);
   const back=await db.doc("siteContent/published").get({source:"server"});
   const live=back.exists?back.data():null;
-  if(!live||JSON.stringify(live.partnersOrder||[])!==JSON.stringify(state.partnersOrder||[])){
-   $("status").textContent="Publish sent but read-back does not match — press Publish again.";return false}
-  lastPublished=cloneState(state);$("status").textContent="Published ✓ "+state.updatedAt;return true}
- catch(e){$("status").textContent="Publish failed: "+e.message;return false}}
+  if(!live||JSON.stringify(canonValue(live))!==JSON.stringify(canonValue(state))){
+   const msg="Publish sent but read-back does not match — press Publish again.";
+   $("status").textContent=msg;showToast("✗ Not verified live — "+msg,"error");return false}
+  lastPublished=cloneState(state);$("status").textContent="Published ✓ "+state.updatedAt;
+  showToast("✓ Published — changes are live","success");return true}
+ catch(e){$("status").textContent="Publish failed: "+e.message;
+  showToast("✗ Publish failed — "+e.message,"error");return false}}
 $("publish").onclick=async()=>{
+ const btn=$("publish");if(btn.disabled)return;
  const beforeLive=cloneState(lastPublished||state);
- const ok=await publishState();
- if(ok)pushHistory("Publish",beforeLive,cloneState(state),true)};
+ btn.disabled=true;btn.textContent="Publishing…";
+ try{const ok=await publishState();
+  if(ok)pushHistory("Publish",beforeLive,cloneState(state),true)}
+ finally{btn.disabled=false;btn.textContent="Publish changes"}};
 </script></body></html>
