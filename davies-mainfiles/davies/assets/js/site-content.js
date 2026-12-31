@@ -107,21 +107,30 @@
       var slug = img.getAttribute("data-partner-id") || img.getAttribute("src").split("/").pop().replace(".svg", "");
       if (partnerHidden.includes(slug)) img.style.display = "none";
     });
+    function setTestimonialPhoto(slide, v) {
+      var wrap = slide.querySelector(".author-logo");
+      if (!wrap) { wrap = document.createElement("div"); wrap.className = "author-logo"; slide.appendChild(wrap); }
+      var img = wrap.querySelector("img");
+      if (!img) { img = document.createElement("img"); wrap.appendChild(img); }
+      img.src = v.photoUrl; img.alt = v.title || v.id; img.loading = "lazy"; img.decoding = "async";
+    }
     // Testimonials
     var tw = document.querySelector(".swiper-testimonial-premium .swiper-wrapper");
     if (tw) {
       (d.addedVideos || []).filter(function (v) {
         return v.page === "testimonials" && v.visible !== false && v.kind !== "visibility" && v.quote;
       }).forEach(function (v) {
-        var exists = Array.from(tw.children).some(function (el) {
+        var existing = Array.from(tw.children).find(function (el) {
           var n = el.querySelector(".name"); return n && n.textContent.trim() === v.id;
         });
-        if (exists || !tw.children[0]) return;
+        if (existing) { if (v.photoUrl) setTestimonialPhoto(existing, v); return; }
+        if (!tw.children[0]) return;
         var c = tw.children[0].cloneNode(true);
         var q = c.querySelector(".tes-text"); if (q) q.textContent = "\u201C" + v.quote + "\u201D";
         var n = c.querySelector(".name"); if (n) n.textContent = v.title || v.id;
         var r = c.querySelector(".designation"); if (r) r.textContent = v.role || "";
-        var logo = c.querySelector(".author-logo"); if (logo) logo.remove();
+        if (v.photoUrl) setTestimonialPhoto(c, v);
+        else { var logo = c.querySelector(".author-logo"); if (logo) logo.remove(); }
         tw.appendChild(c);
       });
       reorder(tw, Array.from(tw.children), d.testimonialsOrder, function (el) {

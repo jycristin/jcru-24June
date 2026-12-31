@@ -4,15 +4,11 @@
 <style>body{font-family:system-ui;margin:0;background:#0e0e12;color:#eee}main{max-width:900px;margin:auto;padding:20px}
 button,input,select,textarea{font:inherit;padding:10px;border-radius:10px;border:1px solid #444;background:#1a1a22;color:#eee}
 button{cursor:pointer}.primary{background:#2a246b}.row{display:flex;gap:8px;align-items:center;background:#17171f;padding:10px;margin:6px 0;border-radius:12px}
-.row img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.row img.partner-thumb,.row img.logo-preview{width:auto;max-width:170px;height:56px;aspect-ratio:auto;object-fit:contain;background:#f4f4f6;padding:6px;box-sizing:border-box}input[type=file]{max-width:230px}.drag-handle{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:10px 8px;color:#999;font-size:18px;line-height:1}.drag-handle:active{cursor:grabbing}.row.dragging{opacity:.85;box-shadow:0 8px 24px rgba(0,0,0,.5);position:relative;z-index:2}.grow{flex:1}small{color:#aaa}h2{margin-top:32px}.row.hidden-item{opacity:.55}.row.hidden-item select{opacity:1}@media(max-width:760px){.row{flex-wrap:wrap}.row input,.row select{flex:1 1 160px}}</style></head>
+.row img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.row img.partner-thumb,.row img.logo-preview{width:auto;max-width:170px;height:56px;aspect-ratio:auto;object-fit:contain;background:#f4f4f6;padding:6px;box-sizing:border-box}input[type=file]{max-width:230px}.drag-handle{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:10px 8px;color:#999;font-size:18px;line-height:1}.drag-handle:active{cursor:grabbing}.grow{flex:1}small{color:#aaa}h2{margin-top:32px}.row.hidden-item{opacity:.55}.row.hidden-item select{opacity:1}.row.dragging,.row.hidden-item.dragging{position:fixed;z-index:1000;opacity:1;margin:0;box-sizing:border-box;pointer-events:none;touch-action:none;box-shadow:0 12px 32px rgba(0,0,0,.65);outline:1px solid #4a44a0}.drag-placeholder{border:2px dashed #4a44a0;background:rgba(74,68,160,.14);border-radius:12px;margin:6px 0;box-sizing:border-box}body.drag-active{cursor:grabbing;user-select:none;-webkit-user-select:none}@media(max-width:760px){.row{flex-wrap:wrap}.row input,.row select{flex:1 1 160px}}</style></head>
 <body><main><h1>Jcru Site Admin</h1><p id="status">Checking sign-in…</p>
 <button id="login" class="primary" hidden>Sign in with Google</button>
 <button id="logout" hidden>Sign out</button>
 <div id="app" hidden>
-<h2>Add video</h2><div class="row"><input id="yt" class="grow" placeholder="YouTube link or ID">
-<input id="title" class="grow" placeholder="Title"><select id="page" aria-label="Destination"><option value="works">Works</option><option value="workspvt">Private works</option><option value="selected">Selected Work</option></select>
-<select id="cat"><option value="corporate-films">Corporate Films</option><option value="event-welcome-av">Event AV's</option><option value="product-videos">Product Videos</option><option value="motion-design">Motion Design</option><option value="podcasts">Podcasts</option><option value="reels">Lyric Videos</option></select>
-<select id="visibility" aria-label="Visibility"><option value="reveal">Reveal</option><option value="hide">Hide</option></select><button id="add" class="primary">Add</button></div>
 <div id="sections"></div>
 <p><button id="publish" class="primary">Publish changes</button> <small>Live site updates on next page load.</small></p>
 </div></main>
@@ -127,12 +123,27 @@ function addForm(page){
   wrap.append(name,file,preview,note,logo,vis,add);
  }else if(page==="testimonials"){
   const name=field("input","Name"),role=field("input","Role / company"),quote=field("textarea","Testimonial quote");
+  const photo=field("input","\u2026or logo/photo URL / path");
+  const file=document.createElement("input");file.type="file";
+  file.accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg";
+  file.setAttribute("aria-label","Upload testimonial logo or photo");
+  const preview=document.createElement("img");preview.className="logo-preview";preview.alt="Logo/photo preview";preview.hidden=true;
+  const note=document.createElement("small");note.textContent="Upload logo/photo (PNG/JPG/WebP/SVG, max 5 MB, auto-compressed)";
+  let uploadedPhoto="";
+  file.onchange=async()=>{const f=file.files[0];uploadedPhoto="";preview.hidden=true;
+   if(!f){note.textContent="Upload logo/photo (PNG/JPG/WebP/SVG, max 5 MB, auto-compressed)";return}
+   add.disabled=true;note.textContent="Processing image\u2026";
+   try{uploadedPhoto=await processLogoFile(f);preview.src=uploadedPhoto;preview.hidden=false;
+    note.textContent="Image ready \u2713 ("+Math.round(uploadedPhoto.length*3/4/1024)+" KB stored)"}
+   catch(e){file.value="";note.textContent=e.message}
+   add.disabled=false};
   add.onclick=()=>{if(!name.value.trim()||!quote.value.trim()){alert("Enter name and testimonial quote");return}
-   upsertItem(page,name.value.trim(),{title:name.value.trim(),role:role.value.trim(),quote:quote.value.trim()},vis.value==="reveal");render()};
-  wrap.append(name,role,quote,vis,add);
+   const photoUrl=uploadedPhoto||photo.value.trim();
+   upsertItem(page,name.value.trim(),{title:name.value.trim(),role:role.value.trim(),quote:quote.value.trim(),photoUrl},vis.value==="reveal");render()};
+  wrap.append(name,role,quote,file,preview,note,photo,vis,add);
  }else{
   const yt=field("input","YouTube link or ID"),title=field("input","Title");
-  const cat=document.createElement("select");cat.innerHTML=$("cat").innerHTML;
+  const cat=document.createElement("select");cat.innerHTML='<option value="corporate-films">Corporate Films</option><option value="event-welcome-av">Event AV\'s</option><option value="product-videos">Product Videos</option><option value="motion-design">Motion Design</option><option value="podcasts">Podcasts</option><option value="reels">Lyric Videos</option>';
   add.onclick=()=>{const m=yt.value.match(/(?:v=|youtu\.be\/|embed\/|^)([A-Za-z0-9_-]{11})/);
    if(!m||!title.value.trim()){alert("Enter a valid YouTube link and title");return}
    upsertItem(page,m[1],{title:title.value.trim(),category:cat.value,categoryLabel:cat.selectedOptions[0].text},vis.value==="reveal");render()};
@@ -146,33 +157,64 @@ function makeDraggable(row,page,key){
  handle.onpointerdown=e=>{
   if(e.button!==undefined&&e.button!==0)return;
   e.preventDefault();
-  const parent=row.parentNode,startY=e.clientY,startTop=row.getBoundingClientRect().top;
-  let moved=false,curTransform=0;
+  const parent=row.parentNode,startY=e.clientY;
+  const origNext=row.nextSibling;
+  let started=false,placeholder=null,offsetY=0,lastY=e.clientY;
   try{handle.setPointerCapture(e.pointerId)}catch(_){}
-  const move=ev=>{
-   const dy=ev.clientY-startY;
-   if(!moved&&Math.abs(dy)<4)return;
-   moved=true;row.classList.add("dragging");
+  const start=()=>{
+   started=true;
+   const rect=row.getBoundingClientRect();
+   offsetY=startY-rect.top;
+   placeholder=document.createElement("div");
+   placeholder.className="drag-placeholder";placeholder.setAttribute("aria-hidden","true");
+   placeholder.style.height=rect.height+"px";
+   parent.insertBefore(placeholder,row);
+   row.classList.add("dragging");
+   row.style.left=rect.left+"px";row.style.top=rect.top+"px";row.style.width=rect.width+"px";
+   row.style.transform="";document.body.classList.add("drag-active");
+  };
+  const movePlaceholder=y=>{
    const sibs=[...parent.querySelectorAll(".row[data-key]")].filter(r=>r!==row);
    for(const sib of sibs){
-    const rect=sib.getBoundingClientRect(),mid=rect.top+rect.height/2;
-    if(ev.clientY<mid&&row.compareDocumentPosition(sib)&Node.DOCUMENT_POSITION_FOLLOWING){parent.insertBefore(row,sib);break}
-    if(ev.clientY>mid&&row.compareDocumentPosition(sib)&Node.DOCUMENT_POSITION_PRECEDING){parent.insertBefore(row,sib.nextSibling);break}}
-   curTransform+=(startTop+dy)-row.getBoundingClientRect().top;
-   row.style.transform="translateY("+curTransform+"px)";
+    const rect=sib.getBoundingClientRect();
+    if(y<rect.top+rect.height/2){
+     if(placeholder.nextSibling!==sib)parent.insertBefore(placeholder,sib);
+     return}}
+   if(placeholder!==parent.lastElementChild)parent.appendChild(placeholder);
   };
-  const up=()=>{
-   handle.removeEventListener("pointermove",move);
-   handle.removeEventListener("pointerup",up);
-   handle.removeEventListener("pointercancel",up);
-   row.classList.remove("dragging");row.style.transform="";
-   if(moved){
+  const move=ev=>{
+   lastY=ev.clientY;
+   if(!started){if(Math.abs(ev.clientY-startY)<4)return;start()}
+   ev.preventDefault();
+   row.style.top=(ev.clientY-offsetY)+"px";
+   movePlaceholder(ev.clientY);
+   const edge=72;
+   if(ev.clientY<edge)window.scrollBy(0,-14);
+   else if(ev.clientY>window.innerHeight-edge)window.scrollBy(0,14);
+  };
+  const cleanup=commit=>{
+   window.removeEventListener("pointermove",move);
+   window.removeEventListener("pointerup",up);
+   window.removeEventListener("pointercancel",cancel);
+   window.removeEventListener("keydown",onKey,true);
+   if(!started)return;
+   if(commit)parent.insertBefore(row,placeholder);
+   else parent.insertBefore(row,origNext);
+   placeholder.remove();placeholder=null;
+   row.classList.remove("dragging");
+   ["left","top","width","transform"].forEach(p=>row.style.removeProperty(p));
+   document.body.classList.remove("drag-active");
+   if(commit){
     state[key]=[...parent.querySelectorAll(".row[data-key]")].map(r=>r.dataset.key);
     render()}
   };
-  handle.addEventListener("pointermove",move);
-  handle.addEventListener("pointerup",up);
-  handle.addEventListener("pointercancel",up);
+  const up=()=>cleanup(true);
+  const cancel=()=>cleanup(false);
+  const onKey=ev=>{if(ev.key==="Escape"){ev.preventDefault();cleanup(false)}};
+  window.addEventListener("pointermove",move,{passive:false});
+  window.addEventListener("pointerup",up);
+  window.addEventListener("pointercancel",cancel);
+  window.addEventListener("keydown",onKey,true);
  };
  return handle}
 function section(title,page,thumb){const key=ORDER_KEYS[page],d=document.createElement("div");
@@ -184,6 +226,8 @@ function section(title,page,thumb){const key=ORDER_KEYS[page],d=document.createE
   r.className="row"+(isHidden(page,k)?" hidden-item":"");r.dataset.key=k;r.dataset.page=page;
   r.appendChild(makeDraggable(r,page,key));
   if(thumb){const img=document.createElement("img");img.src="https://img.youtube.com/vi/"+k+"/hqdefault.jpg";img.alt="";r.appendChild(img)}
+  if(page==="testimonials"){const entry=visibilityEntry(page,k);
+   if(entry&&entry.photoUrl){const img=document.createElement("img");img.className="partner-thumb";img.src=entry.photoUrl;img.alt="";img.loading="lazy";r.appendChild(img)}}
   if(page==="partners"){const entry=visibilityEntry(page,k),seedP=seed.partner_logos.find(x=>x.logo_src.includes(k));
    const src=(entry&&entry.logoUrl)||(seedP&&seedP.logo_src);
    if(src){const img=document.createElement("img");img.className="partner-thumb";img.src=src;img.alt="";img.loading="lazy";r.appendChild(img)}}
@@ -198,16 +242,6 @@ function render(){const s=$("sections");s.innerHTML="";
  s.append(section("Works videos","works",1),section("Private works videos","workspvt",1),
  section("Selected Work (home)","selected",1),section("Partners","partners"),
  section("Testimonials","testimonials"))}
-$("add").onclick=()=>{const m=$("yt").value.match(/(?:v=|youtu\.be\/|embed\/|^)([A-Za-z0-9_-]{11})/);
- if(!m||!$("title").value.trim()){alert("Enter a valid YouTube link and title");return}
- const page=$("page").value,visible=$("visibility").value==="reveal";
- let v=visibilityEntry(page,m[1]);
- if(v){delete v.kind;Object.assign(v,{title:$("title").value.trim(),category:$("cat").value,
-  categoryLabel:$("cat").selectedOptions[0].text,visible})}
- else state.addedVideos.push({id:m[1],title:$("title").value.trim(),page,category:$("cat").value,
-  categoryLabel:$("cat").selectedOptions[0].text,visible});
- const key=ORDER_KEYS[page];if(!state[key].includes(m[1]))state[key].unshift(m[1]);
- $("yt").value="";$("title").value="";render()};
 $("publish").onclick=async()=>{state.updatedAt=new Date().toISOString();
  state.updatedBy=firebase.auth().currentUser.email;
  if(JSON.stringify(state).length>950000){$("status").textContent="Too much uploaded-logo data to publish — remove/replace a large logo first.";return}
