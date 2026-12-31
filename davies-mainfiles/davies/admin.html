@@ -247,7 +247,7 @@ function addForm(page){
   const also=document.createElement("div");also.className="also-add";
   const alsoTitle=document.createElement("small");alsoTitle.textContent="Also add to:";also.appendChild(alsoTitle);
   const checks={};
-  [["works","Works"],["workspvt","Private works"],["selected","Selected Work"]].forEach(([pg,labelText])=>{
+  [["works","Our Works"],["workspvt","Private"]].forEach(([pg,labelText])=>{
    const lab=document.createElement("label");lab.className="also-check";
    const cb=document.createElement("input");cb.type="checkbox";cb.value=pg;
    if(pg===page){cb.checked=true;cb.disabled=true}
@@ -257,7 +257,7 @@ function addForm(page){
    const data={title:title.value.trim(),category:cat.value,categoryLabel:cat.selectedOptions[0].text};
    Object.keys(checks).forEach(pg=>{if(checks[pg].checked)upsertItem(pg,m[1],{...data},vis.value==="reveal")});
    render()};
-  wrap.append(yt,title,cat,also,vis,add);
+  if(page==="selected")wrap.append(yt,title,cat,vis,add);else wrap.append(yt,title,cat,also,vis,add);
  }
  return wrap}
 
