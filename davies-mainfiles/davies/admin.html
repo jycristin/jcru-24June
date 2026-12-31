@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Jcru Site Admin</title>
+<style>body{font-family:system-ui;margin:0;background:#0e0e12;color:#eee}main{max-width:900px;margin:auto;padding:20px}
+button,input,select{font:inherit;padding:10px;border-radius:10px;border:1px solid #444;background:#1a1a22;color:#eee}
+button{cursor:pointer}.primary{background:#2a246b}.row{display:flex;gap:8px;align-items:center;background:#17171f;padding:10px;margin:6px 0;border-radius:12px}
+.row img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.grow{flex:1}small{color:#aaa}h2{margin-top:32px}</style></head>
+<body><main><h1>Jcru Site Admin</h1><p id="status">Checking sign-in…</p>
+<button id="login" class="primary" hidden>Sign in with Google</button>
+<button id="logout" hidden>Sign out</button>
+<div id="app" hidden>
+<h2>Add video</h2><div class="row"><input id="yt" class="grow" placeholder="YouTube link or ID">
+<input id="title" class="grow" placeholder="Title"><select id="page"><option value="works">Works</option><option value="workspvt">Private works</option></select>
+<select id="cat"><option value="corporate-films">Corporate Films</option><option value="event-welcome-av">Event AV's</option><option value="product-videos">Product Videos</option><option value="motion-design">Motion Design</option><option value="podcasts">Podcasts</option><option value="reels">Lyric Videos</option></select>
+<button id="add" class="primary">Add</button></div>
+<div id="sections"></div>
+<p><button id="publish" class="primary">Publish changes</button> <small>Live site updates on next page load.</small></p>
+</div></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBmZunkY4NfJXJyNNxE0WpwNpDBW51P0xQ",authDomain:"jcru-accounts.firebaseapp.com",projectId:"jcru-accounts",appId:"1:126211401022:web:f2456c7e1b81ecc9edb86f"});
+const ALLOW=["jycristin@gmail.com"],db=firebase.firestore(),$=id=>document.getElementById(id);
+let state=null,seed=null;
+$("login").onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
+$("logout").onclick=()=>firebase.auth().signOut();
+firebase.auth().onAuthStateChanged(async u=>{
+  $("login").hidden=!!u;$("logout").hidden=!u;
+  if(!u){$("status").textContent="Sign in with your Jcru Google account.";$("app").hidden=true;return}
+  if(!ALLOW.includes((u.email||"").toLowerCase())){$("status").textContent="Not authorised: "+u.email;$("app").hidden=true;return}
+  $("status").textContent="Signed in as "+u.email;
+  seed=await(await fetch("assets/site-seed.json")).json();
+  const doc=await db.doc("siteContent/published").get();
+  state=doc.exists?doc.data():defaultState();render();$("app").hidden=false;
+});
+function defaultState(){return{worksOrder:seed.corporate_videos.map(v=>v.youtube_id),
+ selectedOrder:seed.selected_work.map(v=>v.youtube_id),workspvtOrder:[],
+ partnersOrder:seed.partner_logos.map(p=>p.logo_src.split("/").pop().replace(".svg","")),
+ testimonialsOrder:seed.testimonials.map(t=>t.name),addedVideos:[]}}
+function label(key,k){const v=[...seed.corporate_videos,...seed.selected_work].find(x=>x.youtube_id===k);
+ if(v)return v.title||k;const p=seed.partner_logos.find(x=>x.logo_src.includes(k));if(p)return p.name;
+ const a=(state.addedVideos||[]).find(x=>x.id===k);return a?a.title:k}
+function section(title,key,thumb){const d=document.createElement("div");d.innerHTML="<h2>"+title+"</h2>";
+ (state[key]||[]).forEach((k,i)=>{const r=document.createElement("div");r.className="row";
+  r.innerHTML=(thumb?'<img src="https://img.youtube.com/vi/'+k+'/hqdefault.jpg">':"")+'<span class="grow">'+label(key,k)+"<br><small>"+k+"</small></span>";
+  [["↑",-1],["↓",1]].forEach(([t,dir])=>{const b=document.createElement("button");b.textContent=t;
+   b.onclick=()=>{const a=state[key],j=i+dir;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render()};r.appendChild(b)});
+  if(key==="worksOrder"||key==="workspvtOrder"){const h=document.createElement("button");h.textContent="Hide";
+   h.onclick=()=>{state.addedVideos=state.addedVideos||[];let a=state.addedVideos.find(x=>x.id===k);
+    if(a)a.visible=false;else state.addedVideos.push({id:k,title:label(key,k),page:key==="worksOrder"?"works":"workspvt",visible:false});
+    state[key]=state[key].filter(x=>x!==k);render()};r.appendChild(h)}
+  d.appendChild(r)});return d}
+function render(){const s=$("sections");s.innerHTML="";
+ s.append(section("Works videos","worksOrder",1),section("Private works videos","workspvtOrder",1),
+ section("Selected Work (home)","selectedOrder",1),section("Partners","partnersOrder"),
+ section("Testimonials","testimonialsOrder"))}
+$("add").onclick=()=>{const m=$("yt").value.match(/(?:v=|youtu\.be\/|embed\/|^)([A-Za-z0-9_-]{11})/);
+ if(!m||!$("title").value.trim()){alert("Enter a valid YouTube link and title");return}
+ const page=$("page").value;state.addedVideos=state.addedVideos||[];
+ state.addedVideos.push({id:m[1],title:$("title").value.trim(),page,category:$("cat").value,
+  categoryLabel:$("cat").selectedOptions[0].text,visible:true});
+ state[page==="works"?"worksOrder":"workspvtOrder"].unshift(m[1]);render()};
+$("publish").onclick=async()=>{state.updatedAt=new Date().toISOString();
+ state.updatedBy=firebase.auth().currentUser.email;
+ await db.doc("siteContent/published").set(state);$("status").textContent="Published ✓ "+state.updatedAt};
+</script></body></html>
