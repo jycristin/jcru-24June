@@ -20,6 +20,10 @@
     return el.getAttribute("data-youtube-id") ||
       ((el.getAttribute("data-youtube-url") || el.querySelector("[data-youtube-url]")?.getAttribute("data-youtube-url") || "").split("/").pop());
   }
+  function deletedIds(added, page) {
+    return (added || []).filter(function (v) { return v.page === page && v.kind === "deleted"; })
+      .map(function (v) { return v.id; });
+  }
   function hiddenIds(added, page) {
     return (added || []).filter(function (v) { return v.page === page && v.visible === false; })
       .map(function (v) { return v.id; });
@@ -41,8 +45,11 @@
     });
     var all = Array.from(parent.querySelectorAll(".filter-grid-item[data-youtube-id]"));
     reorder(parent, all, order, ytId);
-    var hidden = hiddenIds(added, page);
-    all.forEach(function (el) { if (hidden.includes(ytId(el))) el.style.display = "none"; });
+    var hidden = hiddenIds(added, page), deleted = deletedIds(added, page);
+    all.forEach(function (el) {
+      if (deleted.includes(ytId(el))) el.remove();
+      else if (hidden.includes(ytId(el))) el.style.display = "none";
+    });
   }
   fetch(URL_).then(function (r) { return r.ok ? r.json() : null; }).then(function (doc) {
     if (!doc || !doc.fields) return;
@@ -73,9 +80,10 @@
         stack.appendChild(c);
       });
       reorder(stack, Array.from(stack.children), d.selectedOrder, ytId);
-      var selHidden = hiddenIds(d.addedVideos, "selected");
+      var selHidden = hiddenIds(d.addedVideos, "selected"), selDeleted = deletedIds(d.addedVideos, "selected");
       Array.from(stack.children).forEach(function (el) {
-        if (selHidden.includes(ytId(el))) el.style.display = "none";
+        if (selDeleted.includes(ytId(el))) el.remove();
+        else if (selHidden.includes(ytId(el))) el.style.display = "none";
       });
     }
     // Partners marquee: reorder each sequence identically
@@ -102,10 +110,11 @@
         return img.getAttribute("data-partner-id") || img.getAttribute("src").split("/").pop().replace(".svg", "");
       });
     });
-    var partnerHidden = hiddenIds(d.addedVideos, "partners");
+    var partnerHidden = hiddenIds(d.addedVideos, "partners"), partnerDeleted = deletedIds(d.addedVideos, "partners");
     document.querySelectorAll("img[src*='assets/images/brand/'], img[data-partner-id]").forEach(function (img) {
       var slug = img.getAttribute("data-partner-id") || img.getAttribute("src").split("/").pop().replace(".svg", "");
-      if (partnerHidden.includes(slug)) img.style.display = "none";
+      if (partnerDeleted.includes(slug)) img.remove();
+      else if (partnerHidden.includes(slug)) img.style.display = "none";
     });
     function setTestimonialPhoto(slide, v) {
       var wrap = slide.querySelector(".author-logo");
@@ -136,10 +145,11 @@
       reorder(tw, Array.from(tw.children), d.testimonialsOrder, function (el) {
         var n = el.querySelector(".name"); return n ? n.textContent.trim() : "";
       });
-      var tHidden = hiddenIds(d.addedVideos, "testimonials");
+      var tHidden = hiddenIds(d.addedVideos, "testimonials"), tDeleted = deletedIds(d.addedVideos, "testimonials");
       Array.from(tw.children).forEach(function (el) {
         var n = el.querySelector(".name");
-        if (n && tHidden.includes(n.textContent.trim())) el.style.display = "none";
+        if (n && tDeleted.includes(n.textContent.trim())) el.remove();
+        else if (n && tHidden.includes(n.textContent.trim())) el.style.display = "none";
       });
     }
   }).catch(function () { /* static fallback */ });
