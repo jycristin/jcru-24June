@@ -395,7 +395,7 @@
     /* Lazy Loader
     -------------------------------------------------------------------------*/
     var lazyLoader = function () {
-        const lazyElements = document.querySelectorAll('img, video, iframe');
+        const lazyElements = document.querySelectorAll('img:not(.marquee-globe), video, iframe');
 
         const options = {
             root: null,

@@ -8673,3 +8673,7 @@ img[loading="lazy"] {
   background-color: rgba(255, 255, 255, 0.05);
   /* Subtle placeholder color */
 }
+/* Marquee globe: clones are created after lazy-loader runs, so they never
+   receive .loaded and stayed at opacity 0. Always show marquee icons. */
+.infiniteSlide_select_work .icon-app img,
+.infiniteSlide_select_work img.marquee-globe { opacity: 1 !important; }
