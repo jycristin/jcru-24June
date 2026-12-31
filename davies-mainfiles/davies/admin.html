@@ -255,7 +255,7 @@ function addForm(page){
   add.onclick=()=>{const m=yt.value.match(/(?:v=|youtu\.be\/|embed\/|^)([A-Za-z0-9_-]{11})/);
    if(!m||!title.value.trim()){alert("Enter a valid YouTube link and title");return}
    const data={title:title.value.trim(),category:cat.value,categoryLabel:cat.selectedOptions[0].text};
-   Object.keys(checks).forEach(pg=>{if(checks[pg].checked)upsertItem(pg,m[1],{...data},vis.value==="reveal")});
+   const targets=new Set([page,...Object.keys(checks).filter(pg=>checks[pg].checked)]);targets.forEach(pg=>upsertItem(pg,m[1],{...data},vis.value==="reveal"));
    render()};
   if(page==="selected")wrap.append(yt,title,cat,vis,add);else wrap.append(yt,title,cat,also,vis,add);
  }
