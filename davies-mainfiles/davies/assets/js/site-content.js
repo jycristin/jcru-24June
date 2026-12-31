@@ -122,6 +122,7 @@
       var img = wrap.querySelector("img");
       if (!img) { img = document.createElement("img"); wrap.appendChild(img); }
       img.src = v.photoUrl; img.alt = v.title || v.id; img.loading = "lazy"; img.decoding = "async";
+      img.style.cssText = "height:75px;width:auto;max-width:280px;object-fit:contain;background:transparent;border:none;padding:0";
     }
     // Testimonials
     var tw = document.querySelector(".swiper-testimonial-premium .swiper-wrapper");

@@ -4,12 +4,14 @@
 <style>body{font-family:system-ui;margin:0;background:#0e0e12;color:#eee}main{max-width:900px;margin:auto;padding:20px}
 button,input,select,textarea{font:inherit;padding:10px;border-radius:10px;border:1px solid #444;background:#1a1a22;color:#eee}
 button{cursor:pointer}.primary{background:#2a246b}.row{display:flex;gap:8px;align-items:center;background:#17171f;padding:10px;margin:6px 0;border-radius:12px}
-.row img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.row img.partner-thumb,.row img.logo-preview{width:auto;max-width:170px;height:56px;aspect-ratio:auto;object-fit:contain;background:#f4f4f6;padding:6px;box-sizing:border-box}input[type=file]{max-width:230px}.drag-handle{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:10px 8px;color:#999;font-size:18px;line-height:1}.drag-handle:active{cursor:grabbing}.grow{flex:1}small{color:#aaa}h2{margin-top:32px}.row.hidden-item{opacity:.55}.row.hidden-item select{opacity:1}.row.dragging,.row.hidden-item.dragging{position:fixed;z-index:1000;opacity:1;margin:0;box-sizing:border-box;pointer-events:none;touch-action:none;box-shadow:0 12px 32px rgba(0,0,0,.65);outline:1px solid #4a44a0}.drag-placeholder{border:2px dashed #4a44a0;background:rgba(74,68,160,.14);border-radius:12px;margin:6px 0;box-sizing:border-box}body.drag-active{cursor:grabbing;user-select:none;-webkit-user-select:none}dialog{border:1px solid #444;border-radius:18px;background:#14141c;color:#eee;padding:0;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 32px)}dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 0}.modal-head h2{margin:0}.modal-body{padding:16px 20px 20px}.modal-body .add-form{margin:0;flex-wrap:wrap}.modal-body .add-form>*{flex:1 1 210px}.modal-body .add-form button,.modal-body .add-form select{flex:0 1 auto}.delete-btn{color:#ff8a8a;border-color:#6e2b2b;background:transparent}.delete-btn:hover{background:#3a1414}.also-add{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.also-check{display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}.also-check input{width:17px;height:17px;accent-color:#4a44a0}.logo-mockup{flex:1 1 100%!important;background:#fff;color:#333;border-radius:12px;padding:12px;overflow-x:auto}.logo-mockup .strip{height:120px;display:flex;align-items:center;justify-content:center;min-width:560px;position:relative;background:repeating-linear-gradient(to bottom,#fff 0 39px,#e8e8f2 39px 40px,#fff 40px 80px,#e8e8f2 80px 81px,#fff 81px 120px)}.logo-mockup .ref{height:120px;width:auto}.logo-mockup .candidate{height:120px;width:auto;max-width:456px;box-sizing:border-box;padding:40px 48px;object-fit:contain}.logo-mockup .guide{font-size:12px;color:#555;display:flex;justify-content:space-between;margin-top:8px}.logo-mockup small{color:#555;display:block;margin-top:6px;line-height:1.45}
+.row img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.row img.partner-thumb,.row img.logo-preview{width:auto;max-width:170px;height:56px;aspect-ratio:auto;object-fit:contain;background:#f4f4f6;padding:6px;box-sizing:border-box}input[type=file]{max-width:230px}.drag-handle{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:10px 8px;color:#999;font-size:18px;line-height:1}.drag-handle:active{cursor:grabbing}.grow{flex:1}small{color:#aaa}h2{margin-top:32px}.row.hidden-item{opacity:.55}.row.hidden-item select{opacity:1}.row.dragging,.row.hidden-item.dragging{position:fixed;z-index:1000;opacity:1;margin:0;box-sizing:border-box;pointer-events:none;touch-action:none;box-shadow:0 12px 32px rgba(0,0,0,.65);outline:1px solid #4a44a0}.drag-placeholder{border:2px dashed #4a44a0;background:rgba(74,68,160,.14);border-radius:12px;margin:6px 0;box-sizing:border-box}body.drag-active{cursor:grabbing;user-select:none;-webkit-user-select:none}dialog{border:1px solid #444;border-radius:18px;background:#14141c;color:#eee;padding:0;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 32px)}dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 0}.modal-head h2{margin:0}.modal-body{padding:16px 20px 20px}.modal-body .add-form{margin:0;flex-wrap:wrap}.modal-body .add-form>*{flex:1 1 210px}.modal-body .add-form button,.modal-body .add-form select{flex:0 1 auto}.undo-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 6px}.undo-bar button:disabled{opacity:.4;cursor:default}#history-wrap{margin:6px 0 14px}#history-wrap summary{cursor:pointer;color:#bbb;padding:6px 0}.history-row{display:flex;gap:8px;align-items:center;background:#17171f;padding:8px 10px;margin:5px 0;border-radius:10px}.history-row.current{outline:1px solid #4a44a0}.history-row.future{opacity:.5}.row img.testi-thumb{background:#14141c}.testi-mockup{flex:1 1 100%!important;background:#14141c;border:1px solid #333;border-radius:12px;padding:14px;text-align:center}.testi-mockup img{height:75px;width:auto;max-width:280px;object-fit:contain}.testi-mockup small{display:block;color:#999;margin-top:8px;line-height:1.45}.delete-btn{color:#ff8a8a;border-color:#6e2b2b;background:transparent}.delete-btn:hover{background:#3a1414}.also-add{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.also-check{display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}.also-check input{width:17px;height:17px;accent-color:#4a44a0}.logo-mockup{flex:1 1 100%!important;background:#fff;color:#333;border-radius:12px;padding:12px;overflow-x:auto}.logo-mockup .strip{height:120px;display:flex;align-items:center;justify-content:center;min-width:560px;position:relative;background:repeating-linear-gradient(to bottom,#fff 0 39px,#e8e8f2 39px 40px,#fff 40px 80px,#e8e8f2 80px 81px,#fff 81px 120px)}.logo-mockup .ref{height:120px;width:auto}.logo-mockup .candidate{height:120px;width:auto;max-width:456px;box-sizing:border-box;padding:40px 48px;object-fit:contain}.logo-mockup .guide{font-size:12px;color:#555;display:flex;justify-content:space-between;margin-top:8px}.logo-mockup small{color:#555;display:block;margin-top:6px;line-height:1.45}
 @media(max-width:760px){.row{flex-wrap:wrap}.row input,.row select{flex:1 1 160px}}</style></head>
 <body><main><h1>Jcru Site Admin</h1><p id="status">Checking sign-in…</p>
 <button id="login" class="primary" hidden>Sign in with Google</button>
 <button id="logout" hidden>Sign out</button>
 <div id="app" hidden>
+<div class="undo-bar"><button id="undo" disabled>↩ Undo</button><button id="redo" disabled>↪ Redo</button><small id="undo-label"></small></div>
+<details id="history-wrap"><summary>Session history</summary><div id="history"></div></details>
 <div id="sections"></div>
 <p><button id="publish" class="primary">Publish changes</button> <small>Live site updates on next page load.</small></p>
 </div></main>
@@ -19,7 +21,7 @@ button{cursor:pointer}.primary{background:#2a246b}.row{display:flex;gap:8px;alig
 <script src="https://accounts.jcru.in/js/firebase-config.js"></script>
 <script>firebase.initializeApp(window.FIREBASE_CONFIG);
 const ALLOW=["jycristin@gmail.com"],db=firebase.firestore(),$=id=>document.getElementById(id);
-let state=null,seed=null;
+let state=null,seed=null,lastPublished=null,historyEntries=[],historyIndex=-1;
 $("login").onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
 $("logout").onclick=()=>firebase.auth().signOut();
 firebase.auth().onAuthStateChanged(async u=>{
@@ -29,7 +31,7 @@ firebase.auth().onAuthStateChanged(async u=>{
   $("status").textContent="Signed in as "+u.email;
   seed=await(await fetch("assets/site-seed.json")).json();
   const doc=await db.doc("siteContent/published").get();
-  state=doc.exists?doc.data():defaultState();normalizeState();render();$("app").hidden=false;
+  state=doc.exists?doc.data():defaultState();normalizeState();lastPublished=cloneState(state);restoreHistory();render();updateUndoUI();$("app").hidden=false;
 });
 function defaultState(){return{worksOrder:seed.corporate_videos.map(v=>v.youtube_id),
  selectedOrder:seed.selected_work.map(v=>v.youtube_id),workspvtOrder:[],
@@ -41,6 +43,80 @@ function normalizeState(){Object.values(ORDER_KEYS).forEach(k=>{if(!Array.isArra
  if(!Array.isArray(state.addedVideos))state.addedVideos=[];
  // Old Hide removed the item from its order. Put it back (at the end) so it can be revealed.
  state.addedVideos.forEach(v=>{const k=ORDER_KEYS[v.page];if(k&&v.id&&v.kind!=="deleted"&&!state[k].includes(v.id))state[k].push(v.id)});}
+
+// ---- Session undo/redo -------------------------------------------------
+// Every action (add/delete/hide/reorder/publish) records before/after
+// snapshots for this browser session. Undo/redo restore the editor state;
+// undoing a Publish (or Add & publish) also re-publishes the restored
+// state so the live site goes back too.
+function cloneState(o){return JSON.parse(JSON.stringify(o))}
+function contentKey(o){const c=cloneState(o);delete c.updatedAt;delete c.updatedBy;return JSON.stringify(c)}
+function persistHistory(){try{sessionStorage.setItem("jcru-admin-history-v1",
+ JSON.stringify({entries:historyEntries,index:historyIndex}))}
+ catch(e){try{sessionStorage.removeItem("jcru-admin-history-v1")}catch(_){}}}
+function restoreHistory(){try{const raw=sessionStorage.getItem("jcru-admin-history-v1");
+ if(!raw)return;const d=JSON.parse(raw);
+ if(Array.isArray(d.entries)&&d.entries.every(e=>e&&e.before&&e.after)){
+  historyEntries=d.entries.slice(-50);
+  historyIndex=Math.min(typeof d.index==="number"?d.index:historyEntries.length-1,historyEntries.length-1)}}
+ catch(e){}}
+function pushHistory(label,before,after,liveSync){
+ if(contentKey(before)===contentKey(after))return false;
+ historyEntries=historyEntries.slice(0,historyIndex+1);
+ historyEntries.push({label,time:new Date().toISOString(),before,after,liveSync:!!liveSync});
+ if(historyEntries.length>50)historyEntries=historyEntries.slice(-50);
+ historyIndex=historyEntries.length-1;persistHistory();updateUndoUI();return true}
+function perform(label,fn){const before=cloneState(state);const r=fn();
+ pushHistory(label,before,cloneState(state),false);return r}
+async function jumpTo(target){
+ if(target===historyIndex||target<-1||target>=historyEntries.length)return;
+ const crossed=target<historyIndex?historyEntries.slice(target+1,historyIndex+1)
+   :historyEntries.slice(historyIndex+1,target+1);
+ const live=crossed.some(e=>e.liveSync);
+ const label=target<historyIndex?("Undid: "+historyEntries[historyIndex].label)
+   :("Redid: "+historyEntries[target].label);
+ state=cloneState(target<historyIndex?historyEntries[target+1].before:historyEntries[target].after);
+ normalizeState();historyIndex=target;persistHistory();render();updateUndoUI();
+ if(live){const ok=await publishState();
+  $("status").textContent=label+(ok?" — restored and published ✓":" — restored, but publish failed; press Publish")}
+ else $("status").textContent=label+(contentKey(state)===contentKey(lastPublished||state)
+  ?" — matches the live site":" — press Publish to make it live")}
+function updateUndoUI(){
+ const u=$("undo"),r=$("redo");if(!u||!r)return;
+ u.disabled=historyIndex<0;r.disabled=historyIndex>=historyEntries.length-1;
+ u.textContent="↩ Undo"+(historyIndex>=0?": "+historyEntries[historyIndex].label:"");
+ r.textContent="↪ Redo"+(historyIndex<historyEntries.length-1?": "+historyEntries[historyIndex+1].label:"");
+ $("undo-label").textContent=historyEntries.length
+  ?("Step "+(historyIndex+1)+" of "+historyEntries.length+" this session"):"No actions yet this session";
+ const h=$("history");h.innerHTML="";
+ if(!historyEntries.length){const sm=document.createElement("small");
+  sm.textContent="Actions you take in this session will appear here. Click Restore to jump back to any point.";
+  h.appendChild(sm);return}
+ const startRow=document.createElement("div");
+ startRow.className="history-row"+(historyIndex<0?" current":"");
+ const ss=document.createElement("span");ss.className="grow";ss.textContent="Session start";
+ const sb=document.createElement("button");sb.textContent="Restore";sb.disabled=historyIndex<0;
+ sb.onclick=()=>jumpTo(-1);startRow.append(ss,sb);h.appendChild(startRow);
+ historyEntries.forEach((e,i)=>{
+  const row=document.createElement("div");
+  row.className="history-row"+(i===historyIndex?" current":i>historyIndex?" future":"");
+  const span=document.createElement("span");span.className="grow";
+  span.textContent=e.label;
+  const sm=document.createElement("small");
+  sm.textContent=" "+new Date(e.time).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+  span.appendChild(sm);
+  const b=document.createElement("button");b.textContent=i===historyIndex?"Current":"Restore";
+  b.disabled=i===historyIndex;b.onclick=()=>jumpTo(i);
+  row.append(span,b);h.appendChild(row)})}
+$("undo").onclick=()=>jumpTo(historyIndex-1);
+$("redo").onclick=()=>jumpTo(historyIndex+1);
+document.addEventListener("keydown",e=>{
+ if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+ const t=e.target;
+ if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
+ const k=e.key.toLowerCase();
+ if(k==="z"&&!e.shiftKey){e.preventDefault();jumpTo(historyIndex-1)}
+ else if((k==="z"&&e.shiftKey)||k==="y"){e.preventDefault();jumpTo(historyIndex+1)}});
 function visibilityEntry(page,id){return (state.addedVideos||[]).find(v=>v.page===page&&v.id===id)}
 function isHidden(page,id){const v=visibilityEntry(page,id);return !!v&&v.visible===false}
 function setVisibility(page,id,visible){let v=visibilityEntry(page,id);
@@ -50,13 +126,14 @@ function visibilitySelect(page,id){const sel=document.createElement("select");
  sel.setAttribute("aria-label","Hide or reveal "+label(ORDER_KEYS[page],id));
  [["reveal","Reveal"],["hide","Hide"]].forEach(([value,text])=>{const o=document.createElement("option");o.value=value;o.textContent=text;sel.appendChild(o)});
  sel.value=isHidden(page,id)?"hide":"reveal";
- sel.onchange=()=>{setVisibility(page,id,sel.value==="reveal");render()};return sel}
+ sel.onchange=()=>{const vis=sel.value==="reveal";perform((vis?"Reveal ":"Hide ")+label(ORDER_KEYS[page],id),()=>{setVisibility(page,id,vis);render()})};return sel}
 function deleteItem(page,id){
  if(!confirm("Delete \""+label(ORDER_KEYS[page],id)+"\" from this section?\n\nIt will be removed from the website when you Publish. You can re-add it later."))return;
+ perform("Delete "+label(ORDER_KEYS[page],id),()=>{
  const key=ORDER_KEYS[page];state[key]=(state[key]||[]).filter(x=>x!==id);
  state.addedVideos=(state.addedVideos||[]).filter(v=>!(v.page===page&&v.id===id));
  state.addedVideos.push({id,page,kind:"deleted",visible:false});
- render();$("status").textContent="Deleted \u2014 press Publish to remove it from the website."}
+ render()});$("status").textContent="Deleted \u2014 press Publish to remove it from the website."}
 function label(key,k){const v=[...seed.corporate_videos,...seed.selected_work].find(x=>x.youtube_id===k);
  if(v)return v.title||k;const p=seed.partner_logos.find(x=>x.logo_src.includes(k));if(p)return p.name;
  const a=(state.addedVideos||[]).find(x=>x.id===k&&x.title);return a?a.title:k}
@@ -191,6 +268,99 @@ async function processPartnerLogoFile(file){
    if(out.startsWith("data:"+type)&&out.length<=MAX_LOGO_CHARS)return out}
   scale*=.7}
  throw new Error("Logo is still too large after compression — upload a simpler/smaller logo")}
+
+// Testimonial logos: fully automatic — trim borders, remove white
+// background, turn the whole logo white (transparent background kept),
+// add breathing padding. Shown at 75px high on the dark testimonial slide.
+async function processTestimonialLogoFile(file){
+ if(!file)throw new Error("Choose a logo file");
+ if(file.size>5*1024*1024)throw new Error("Logo is over 5 MB — choose a smaller file");
+ const ext=(file.name.split(".").pop()||"").toLowerCase();
+ if(ext==="svg"||file.type==="image/svg+xml"){
+  const text=await file.text();
+  const doc=new DOMParser().parseFromString(text,"image/svg+xml");
+  if(doc.querySelector("parsererror")||!doc.querySelector("svg"))throw new Error("That SVG could not be read");
+  const svg=doc.querySelector("svg");
+  doc.querySelectorAll("script,foreignObject,iframe,object,embed,link,animate,set").forEach(e=>e.remove());
+  const isWhite=v=>["#fff","#ffffff","white","rgb(255,255,255)"].includes((v||"").toLowerCase().replace(/\s/g,""));
+  doc.querySelectorAll("*").forEach(e=>{[...e.attributes].forEach(a=>{
+   const n=a.name.toLowerCase(),v=a.value.trim();
+   if(n.startsWith("on")||((n==="href"||n.endsWith(":href"))&&!v.startsWith("#"))||/javascript:|url\s*\(/i.test(v))e.removeAttribute(a.name)});
+   // Full logo turns white; white parts become transparent cut-outs
+   ["fill","stroke"].forEach(n=>{const v=e.getAttribute(n);
+    if(v&&v.toLowerCase()!=="none"&&v.toLowerCase()!=="transparent")
+     e.setAttribute(n,isWhite(v)?"none":"#ffffff")});
+   const st=e.getAttribute("style");
+   if(st)e.setAttribute("style",st.replace(/(fill|stroke)\s*:\s*([^;]+)/gi,
+    (m,n,v)=>n+":"+(isWhite(v)?"none":"#ffffff")))});
+  const vb=(svg.getAttribute("viewBox")||"").split(/[\s,]+/).map(Number);
+  svg.querySelectorAll("rect").forEach(r=>{
+   if(isWhite(r.getAttribute("fill"))||r.getAttribute("fill")==="none"){
+    const w=parseFloat(r.getAttribute("width")),h=parseFloat(r.getAttribute("height"));
+    if(vb.length===4&&w>=vb[2]*.98&&h>=vb[3]*.98)r.remove()}});
+  svg.setAttribute("color","#ffffff");
+  try{
+   const host=document.createElement("div");
+   host.style.cssText="position:absolute;left:-9999px;top:0;width:1200px;height:1200px;overflow:hidden";
+   const clone=document.importNode(svg,true);clone.setAttribute("width","1200");clone.setAttribute("height","1200");
+   host.appendChild(clone);document.body.appendChild(host);
+   const bb=clone.getBBox();host.remove();
+   if(bb.width>0&&bb.height>0){
+    const padX=bb.width*0.06,padY=bb.height*0.10;
+    svg.setAttribute("viewBox",[bb.x-padX,bb.y-padY,bb.width+padX*2,bb.height+padY*2].join(" "));
+    svg.removeAttribute("width");svg.removeAttribute("height")}
+  }catch(e){}
+  const out="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  if(out.length>MAX_LOGO_CHARS)throw new Error("SVG is too large after cleaning — simplify it or upload PNG");
+  return out}
+ if(!["png","jpg","jpeg","webp"].includes(ext)&&!file.type.startsWith("image/"))
+  throw new Error("Upload a PNG, SVG, JPG or WebP logo");
+ const bmp=await createImageBitmap(file).catch(()=>null);
+ let img=bmp;
+ if(!img){img=new Image();const u=URL.createObjectURL(file);
+  await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("That image could not be read"));img.src=u});
+  URL.revokeObjectURL(u)}
+ const iw=img.width,ih=img.height;
+ if(!iw||!ih)throw new Error("That image could not be read");
+ const scanScale=Math.min(1,1600/Math.max(iw,ih));
+ const sw=Math.max(1,Math.round(iw*scanScale)),sh=Math.max(1,Math.round(ih*scanScale));
+ const sc=document.createElement("canvas");sc.width=sw;sc.height=sh;
+ const sctx=sc.getContext("2d",{willReadFrequently:true});
+ sctx.drawImage(img,0,0,sw,sh);
+ const px=sctx.getImageData(0,0,sw,sh).data;
+ let minX=sw,minY=sh,maxX=-1,maxY=-1;
+ for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){
+  const i=(y*sw+x)*4;
+  if(px[i+3]>10&&!(px[i]>244&&px[i+1]>244&&px[i+2]>244)){
+   if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}}
+ if(maxX<0)throw new Error("That logo looks blank — upload the artwork file");
+ const padS=2;
+ minX=Math.max(0,minX-padS);minY=Math.max(0,minY-padS);
+ maxX=Math.min(sw-1,maxX+padS);maxY=Math.min(sh-1,maxY+padS);
+ const cx=minX/scanScale,cy=minY/scanScale,cw=(maxX-minX+1)/scanScale,ch=(maxY-minY+1)/scanScale;
+ let scale=Math.min(1,1000/cw,400/ch);
+ for(let attempt=0;attempt<8;attempt++){
+  const aw=Math.max(1,Math.round(cw*scale)),ah=Math.max(1,Math.round(ch*scale));
+  const padX=Math.round(aw*0.06),padY=Math.round(ah*0.10);
+  const c=document.createElement("canvas");
+  c.width=aw+padX*2;c.height=ah+padY*2;
+  const ctx=c.getContext("2d",{willReadFrequently:true});
+  ctx.drawImage(img,cx,cy,cw,ch,padX,padY,aw,ah);
+  const id=ctx.getImageData(0,0,c.width,c.height),d=id.data;
+  for(let i=0;i<d.length;i+=4){
+   if(d[i+3]<=10){d[i+3]=0;continue}
+   const mn=Math.min(d[i],d[i+1],d[i+2]);
+   // Near-white becomes transparent (background + white cut-outs);
+   // everything else turns solid white, alpha preserved.
+   if(mn>244){d[i+3]=0;continue}
+   if(mn>200)d[i+3]=Math.round(d[i+3]*(244-mn)/44);
+   d[i]=255;d[i+1]=255;d[i+2]=255}
+  ctx.putImageData(id,0,0);
+  for(const [type,q] of [["image/webp",.92],["image/png",undefined]]){
+   const out=c.toDataURL(type,q);
+   if(out.startsWith("data:"+type)&&out.length<=MAX_LOGO_CHARS)return out}
+  scale*=.7}
+ throw new Error("Logo is still too large after compression — upload a simpler/smaller logo")}
 function prettyNameFromFile(n){return n.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ")
  .replace(/\b(logo|final|new|copy|transparent|white|black|color|colour|vector|png|svg)\b/gi,"")
  .replace(/\s+/g," ").trim().replace(/\b\w/g,c=>c.toUpperCase())}
@@ -224,8 +394,10 @@ function addForm(page){
    if(!uploadedLogo){alert("Upload a PNG or SVG logo first");return}
    if(!name.value.trim()||!slugify(name.value)){alert("Enter a partner name with letters or numbers");return}
    add.disabled=true;
+   const before=cloneState(state);
    upsertItem(page,slugify(name.value),{title:name.value.trim(),logoUrl:uploadedLogo},vis.value==="reveal");
-   render();await publishState()};
+   render();const ok=await publishState();
+   pushHistory("Add partner "+name.value.trim(),before,cloneState(state),ok)};
   wrap.append(file,name,preview,note,mock,vis,add);
  }else if(page==="testimonials"){
   const name=field("input","Name"),role=field("input","Role / company"),quote=field("textarea","Testimonial quote");
@@ -234,19 +406,23 @@ function addForm(page){
   file.accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg";
   file.setAttribute("aria-label","Upload testimonial logo or photo");
   const preview=document.createElement("img");preview.className="logo-preview";preview.alt="Logo/photo preview";preview.hidden=true;
-  const note=document.createElement("small");note.textContent="Upload logo/photo (PNG/JPG/WebP/SVG, max 5 MB, auto-compressed)";
+  const note=document.createElement("small");note.textContent="Just upload the logo (PNG/SVG/JPG/WebP, max 5 MB) — it turns white on transparent, trimmed and padded automatically";
   let uploadedPhoto="";
+  const mock=document.createElement("div");mock.className="testi-mockup";mock.hidden=true;
+  mock.innerHTML='<img alt="Testimonial logo mockup"><small>Preview at exact testimonial size (75px high) on the dark slide — white logo, transparent background.</small>';
+  const mockImg=mock.querySelector("img");
   file.onchange=async()=>{const f=file.files[0];uploadedPhoto="";preview.hidden=true;
-   if(!f){note.textContent="Upload logo/photo (PNG/JPG/WebP/SVG, max 5 MB, auto-compressed)";return}
+   if(!f){note.textContent="Just upload the logo (PNG/SVG/JPG/WebP, max 5 MB) — it turns white on transparent, trimmed and padded automatically";mock.hidden=true;return}
    add.disabled=true;note.textContent="Processing image\u2026";
-   try{uploadedPhoto=await processLogoFile(f);preview.src=uploadedPhoto;preview.hidden=false;
-    note.textContent="Image ready \u2713 ("+Math.round(uploadedPhoto.length*3/4/1024)+" KB stored)"}
+   try{uploadedPhoto=await processTestimonialLogoFile(f);preview.src=uploadedPhoto;preview.hidden=false;mockImg.src=uploadedPhoto;mock.hidden=false;
+    note.textContent="Ready \u2713 white on transparent, trimmed & padded ("+Math.round(uploadedPhoto.length*3/4/1024)+" KB stored)"}
    catch(e){file.value="";note.textContent=e.message}
    add.disabled=false};
   add.onclick=()=>{if(!name.value.trim()||!quote.value.trim()){alert("Enter name and testimonial quote");return}
    const photoUrl=uploadedPhoto||photo.value.trim();
-   upsertItem(page,name.value.trim(),{title:name.value.trim(),role:role.value.trim(),quote:quote.value.trim(),photoUrl},vis.value==="reveal");render()};
-  wrap.append(name,role,quote,file,preview,note,photo,vis,add);
+   perform("Add testimonial "+name.value.trim(),()=>{
+   upsertItem(page,name.value.trim(),{title:name.value.trim(),role:role.value.trim(),quote:quote.value.trim(),photoUrl},vis.value==="reveal");render()})};
+  wrap.append(name,role,quote,file,preview,note,mock,photo,vis,add);
  }else{
   const yt=field("input","YouTube link or ID"),title=field("input","Title");
   const cat=document.createElement("select");cat.innerHTML='<option value="corporate-films">Corporate Films</option><option value="event-welcome-av">Event AV\'s</option><option value="product-videos">Product Videos</option><option value="motion-design">Motion Design</option><option value="podcasts">Podcasts</option><option value="reels">Lyric Videos</option>';
@@ -261,8 +437,10 @@ function addForm(page){
   add.onclick=()=>{const m=yt.value.match(/(?:v=|youtu\.be\/|embed\/|^)([A-Za-z0-9_-]{11})/);
    if(!m||!title.value.trim()){alert("Enter a valid YouTube link and title");return}
    const data={title:title.value.trim(),category:cat.value,categoryLabel:cat.selectedOptions[0].text};
-   const targets=new Set([page,...Object.keys(checks).filter(pg=>checks[pg].checked)]);targets.forEach(pg=>upsertItem(pg,m[1],{...data},vis.value==="reveal"));
-   render()};
+   const targets=new Set([page,...Object.keys(checks).filter(pg=>checks[pg].checked)]);
+   perform("Add video "+title.value.trim(),()=>{
+   targets.forEach(pg=>upsertItem(pg,m[1],{...data},vis.value==="reveal"));
+   render()})};
   if(page==="selected")wrap.append(yt,title,cat,vis,add);else wrap.append(yt,title,cat,also,vis,add);
  }
  return wrap}
@@ -321,8 +499,10 @@ function makeDraggable(row,page,key){
    ["left","top","width","transform"].forEach(p=>row.style.removeProperty(p));
    document.body.classList.remove("drag-active");
    if(commit){
+    const before=cloneState(state);
     state[key]=[...parent.querySelectorAll(".row[data-key]")].map(r=>r.dataset.key);
-    render()}
+    render();
+    pushHistory("Reorder "+({works:"Works videos",workspvt:"Private works videos",selected:"Selected Work",partners:"Partners",testimonials:"Testimonials"}[page]||page),before,cloneState(state),false)}
   };
   const up=()=>cleanup(true);
   const cancel=()=>cleanup(false);
@@ -353,7 +533,7 @@ function section(title,page,thumb){const key=ORDER_KEYS[page],d=document.createE
   r.appendChild(makeDraggable(r,page,key));
   if(thumb){const img=document.createElement("img");img.src="https://img.youtube.com/vi/"+k+"/hqdefault.jpg";img.alt="";r.appendChild(img)}
   if(page==="testimonials"){const entry=visibilityEntry(page,k);
-   if(entry&&entry.photoUrl){const img=document.createElement("img");img.className="partner-thumb";img.src=entry.photoUrl;img.alt="";img.loading="lazy";r.appendChild(img)}}
+   if(entry&&entry.photoUrl){const img=document.createElement("img");img.className="partner-thumb testi-thumb";img.src=entry.photoUrl;img.alt="";img.loading="lazy";r.appendChild(img)}}
   if(page==="partners"){const entry=visibilityEntry(page,k),seedP=seed.partner_logos.find(x=>x.logo_src.includes(k));
    const src=(entry&&entry.logoUrl)||(seedP&&seedP.logo_src);
    if(src){const img=document.createElement("img");img.className="partner-thumb";img.src=src;img.alt="";img.loading="lazy";r.appendChild(img)}}
@@ -361,7 +541,7 @@ function section(title,page,thumb){const key=ORDER_KEYS[page],d=document.createE
   const small=document.createElement("small");small.textContent=k+(isHidden(page,k)?" · Hidden":"");
   span.append(document.createElement("br"),small);r.appendChild(span);
   [["↑",-1],["↓",1]].forEach(([t,dir])=>{const b=document.createElement("button");b.textContent=t;
-   b.onclick=()=>{const a=state[key],j=i+dir;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render()};r.appendChild(b)});
+   b.onclick=()=>{const a=state[key],j=i+dir;if(j<0||j>=a.length)return;perform("Move "+label(key,k)+(dir<0?" up":" down"),()=>{[a[i],a[j]]=[a[j],a[i]];render()})};r.appendChild(b)});
   r.appendChild(visibilitySelect(page,k));
   const del=document.createElement("button");del.type="button";del.className="delete-btn";
   del.textContent="Delete";del.title="Delete "+label(key,k);
@@ -375,7 +555,10 @@ function render(){document.querySelectorAll("dialog[open]").forEach(d=>d.close()
 async function publishState(){state.updatedAt=new Date().toISOString();
  state.updatedBy=firebase.auth().currentUser.email;
  if(JSON.stringify(state).length>950000){$("status").textContent="Too much uploaded-logo data to publish — remove/replace a large logo first.";return false}
- try{await db.doc("siteContent/published").set(state);$("status").textContent="Published ✓ "+state.updatedAt;return true}
+ try{await db.doc("siteContent/published").set(state);lastPublished=cloneState(state);$("status").textContent="Published ✓ "+state.updatedAt;return true}
  catch(e){$("status").textContent="Publish failed: "+e.message;return false}}
-$("publish").onclick=publishState;
+$("publish").onclick=async()=>{
+ const beforeLive=cloneState(lastPublished||state);
+ const ok=await publishState();
+ if(ok)pushHistory("Publish",beforeLive,cloneState(state),true)};
 </script></body></html>
