@@ -51,7 +51,7 @@
       else if (hidden.includes(ytId(el))) el.style.display = "none";
     });
   }
-  fetch(URL_).then(function (r) { return r.ok ? r.json() : null; }).then(function (doc) {
+  fetch(URL_, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (doc) {
     if (!doc || !doc.fields) return;
     var d = {}; for (var k in doc.fields) d[k] = val(doc.fields[k]);
     var page = location.pathname.includes("workspvt") ? "workspvt" : "works";
@@ -86,36 +86,66 @@
         else if (selHidden.includes(ytId(el))) el.style.display = "none";
       });
     }
-    // Partners marquee: reorder each sequence identically
-    var seqMap = new Map();
+    // Partners marquee: rebuild every wrapper from the published admin
+    // list. Each wrapper holds the same sequence repeated (3x in the
+    // static HTML), so inserting/reordering single copies buried new
+    // logos in the last repeat and left stale static copies in the
+    // first repeats. Rebuilding makes every repeat identical to the
+    // admin list: added logos appear in the first sequence, an uploaded
+    // logo replaces the static file for the same slug, and logos absent
+    // from partnersOrder (deleted in admin) do not show.
+    var partnerEntries = {};
+    (d.addedVideos || []).filter(function (v) { return v.page === "partners"; })
+      .forEach(function (v) { partnerEntries[v.id] = v; });
+    var partnerHidden = hiddenIds(d.addedVideos, "partners"),
+        partnerDeleted = deletedIds(d.addedVideos, "partners");
+    function partnerSlug(img) {
+      return img.getAttribute("data-partner-id") ||
+        (img.getAttribute("src") || "").split("/").pop().replace(".svg", "");
+    }
+    var partnerTpl = {};
     document.querySelectorAll("img[src*='assets/images/brand/']").forEach(function (img) {
-      var p = img.parentNode; if (!seqMap.has(p)) seqMap.set(p, []); seqMap.get(p).push(img);
+      var slug = partnerSlug(img);
+      if (!partnerTpl[slug]) partnerTpl[slug] = img;
     });
-    // Insert admin-added partners into every marquee sequence
-    (d.addedVideos || []).filter(function (v) {
-      return v.page === "partners" && v.visible !== false && v.kind !== "visibility" && v.logoUrl;
-    }).forEach(function (v) {
-      seqMap.forEach(function (imgs, parent) {
-        if (imgs.some(function (img) { return img.getAttribute("data-partner-id") === v.id; })) return;
-        var img = document.createElement("img");
-        img.src = v.logoUrl; img.alt = v.title || ""; img.loading = "lazy"; img.decoding = "async";
-        img.setAttribute("data-partner-id", v.id);
-        img.style.cssText = "height:120px;width:auto;max-width:456px;box-sizing:border-box;padding:40px 48px;object-fit:contain;border:none;display:inline-block";
-        parent.appendChild(img); imgs.push(img);
+    var partnerOrder = [];
+    (d.partnersOrder || []).forEach(function (id) {
+      if (partnerOrder.includes(id)) return;
+      if (partnerHidden.includes(id) || partnerDeleted.includes(id)) return;
+      var e = partnerEntries[id];
+      if ((e && e.logoUrl) || partnerTpl[id]) partnerOrder.push(id);
+    });
+    if (partnerOrder.length) {
+      var wrappers = Array.from(document.querySelectorAll(".marquee-wrapper"))
+        .filter(function (w) { return w.querySelector("img[src*='assets/images/brand/']"); });
+      wrappers.forEach(function (w, wi) {
+        var statics = Array.from(w.querySelectorAll("img[src*='assets/images/brand/']"));
+        var unique = new Set(statics.map(partnerSlug)).size || 1;
+        var repeats = Math.max(1, Math.round(statics.length / unique));
+        var frag = document.createDocumentFragment();
+        for (var r = 0; r < repeats; r++) {
+          partnerOrder.forEach(function (id) {
+            var e = partnerEntries[id], img;
+            if (e && e.logoUrl) {
+              img = document.createElement("img");
+              img.src = e.logoUrl;
+              img.alt = e.title || id;
+              img.style.cssText = "height:120px;width:auto;max-width:456px;box-sizing:border-box;padding:40px 48px;object-fit:contain;border:none;display:inline-block";
+            } else {
+              img = partnerTpl[id].cloneNode(false);
+            }
+            img.setAttribute("data-partner-id", id);
+            img.classList.remove("lazy-load");
+            img.loading = "eager";
+            img.decoding = "async";
+            img.style.opacity = "1";
+            if (wi > 0 || r > 0) { img.alt = ""; img.setAttribute("aria-hidden", "true"); }
+            frag.appendChild(img);
+          });
+        }
+        w.replaceChildren(frag);
       });
-    });
-    Array.from(seqMap.values()).forEach(function (imgs) {
-      if (imgs.length < 2) return;
-      reorder(imgs[0].parentNode, imgs, d.partnersOrder, function (img) {
-        return img.getAttribute("data-partner-id") || img.getAttribute("src").split("/").pop().replace(".svg", "");
-      });
-    });
-    var partnerHidden = hiddenIds(d.addedVideos, "partners"), partnerDeleted = deletedIds(d.addedVideos, "partners");
-    document.querySelectorAll("img[src*='assets/images/brand/'], img[data-partner-id]").forEach(function (img) {
-      var slug = img.getAttribute("data-partner-id") || img.getAttribute("src").split("/").pop().replace(".svg", "");
-      if (partnerDeleted.includes(slug)) img.remove();
-      else if (partnerHidden.includes(slug)) img.style.display = "none";
-    });
+    }
     function setTestimonialPhoto(slide, v) {
       var wrap = slide.querySelector(".author-logo");
       if (!wrap) { wrap = document.createElement("div"); wrap.className = "author-logo"; slide.appendChild(wrap); }

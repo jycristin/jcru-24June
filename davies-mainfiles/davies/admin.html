@@ -29,8 +29,8 @@ firebase.auth().onAuthStateChanged(async u=>{
   if(!u){$("status").textContent="Sign in with your Jcru Google account.";$("app").hidden=true;return}
   if(!ALLOW.includes((u.email||"").toLowerCase())){$("status").textContent="Not authorised: "+u.email;$("app").hidden=true;return}
   $("status").textContent="Signed in as "+u.email;
-  seed=await(await fetch("assets/site-seed.json")).json();
-  const doc=await db.doc("siteContent/published").get();
+  seed=await(await fetch("assets/site-seed.json",{cache:"no-store"})).json();
+  const doc=await db.doc("siteContent/published").get({source:"server"});
   state=doc.exists?doc.data():defaultState();normalizeState();lastPublished=cloneState(state);restoreHistory();render();updateUndoUI();$("app").hidden=false;
 });
 function defaultState(){return{worksOrder:seed.corporate_videos.map(v=>v.youtube_id),
@@ -42,7 +42,14 @@ const ORDER_KEYS={works:"worksOrder",workspvt:"workspvtOrder",selected:"selected
 function normalizeState(){Object.values(ORDER_KEYS).forEach(k=>{if(!Array.isArray(state[k]))state[k]=[]});
  if(!Array.isArray(state.addedVideos))state.addedVideos=[];
  // Old Hide removed the item from its order. Put it back (at the end) so it can be revealed.
- state.addedVideos.forEach(v=>{const k=ORDER_KEYS[v.page];if(k&&v.id&&v.kind!=="deleted"&&!state[k].includes(v.id))state[k].push(v.id)});}
+ state.addedVideos.forEach(v=>{const k=ORDER_KEYS[v.page];if(k&&v.id&&v.kind!=="deleted"&&!state[k].includes(v.id))state[k].push(v.id)});
+ // Partners: admin list must match the site. Dedupe, and surface any
+ // seed/static partner missing from the published order (unless it was
+ // deleted in admin) so nothing shows on the site that is not listed here.
+ state.partnersOrder=[...new Set(state.partnersOrder)];
+ const deletedPartners=new Set(state.addedVideos.filter(v=>v.page==="partners"&&v.kind==="deleted").map(v=>v.id));
+ (seed.partner_logos||[]).forEach(p=>{const slug=p.logo_src.split("/").pop().replace(".svg","");
+  if(!state.partnersOrder.includes(slug)&&!deletedPartners.has(slug))state.partnersOrder.push(slug)});}
 
 // ---- Session undo/redo -------------------------------------------------
 // Every action (add/delete/hide/reorder/publish) records before/after
@@ -134,9 +141,12 @@ function deleteItem(page,id){
  state.addedVideos=(state.addedVideos||[]).filter(v=>!(v.page===page&&v.id===id));
  state.addedVideos.push({id,page,kind:"deleted",visible:false});
  render()});$("status").textContent="Deleted \u2014 press Publish to remove it from the website."}
-function label(key,k){const v=[...seed.corporate_videos,...seed.selected_work].find(x=>x.youtube_id===k);
- if(v)return v.title||k;const p=seed.partner_logos.find(x=>x.logo_src.includes(k));if(p)return p.name;
- const a=(state.addedVideos||[]).find(x=>x.id===k&&x.title);return a?a.title:k}
+function seedPartner(k){return (seed.partner_logos||[]).find(x=>x.logo_src.split("/").pop().replace(".svg","")===k)}
+function label(key,k){const a=(state.addedVideos||[]).find(x=>x.id===k&&x.title&&(x.logoUrl||x.photoUrl||x.quote));
+ if(a)return a.title;
+ const v=[...seed.corporate_videos,...seed.selected_work].find(x=>x.youtube_id===k);
+ if(v)return v.title||k;const p=seedPartner(k);if(p)return p.name;
+ const b=(state.addedVideos||[]).find(x=>x.id===k&&x.title);return b?b.title:k}
 
 function slugify(t){return t.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 function field(tag,ph){const e=document.createElement(tag);e.placeholder=ph;e.className="grow";return e}
@@ -534,7 +544,7 @@ function section(title,page,thumb){const key=ORDER_KEYS[page],d=document.createE
   if(thumb){const img=document.createElement("img");img.src="https://img.youtube.com/vi/"+k+"/hqdefault.jpg";img.alt="";r.appendChild(img)}
   if(page==="testimonials"){const entry=visibilityEntry(page,k);
    if(entry&&entry.photoUrl){const img=document.createElement("img");img.className="partner-thumb testi-thumb";img.src=entry.photoUrl;img.alt="";img.loading="lazy";r.appendChild(img)}}
-  if(page==="partners"){const entry=visibilityEntry(page,k),seedP=seed.partner_logos.find(x=>x.logo_src.includes(k));
+  if(page==="partners"){const entry=visibilityEntry(page,k),seedP=seedPartner(k);
    const src=(entry&&entry.logoUrl)||(seedP&&seedP.logo_src);
    if(src){const img=document.createElement("img");img.className="partner-thumb";img.src=src;img.alt="";img.loading="lazy";r.appendChild(img)}}
   const span=document.createElement("span");span.className="grow";span.textContent=label(key,k);
@@ -555,7 +565,12 @@ function render(){document.querySelectorAll("dialog[open]").forEach(d=>d.close()
 async function publishState(){state.updatedAt=new Date().toISOString();
  state.updatedBy=firebase.auth().currentUser.email;
  if(JSON.stringify(state).length>950000){$("status").textContent="Too much uploaded-logo data to publish — remove/replace a large logo first.";return false}
- try{await db.doc("siteContent/published").set(state);lastPublished=cloneState(state);$("status").textContent="Published ✓ "+state.updatedAt;return true}
+ try{await db.doc("siteContent/published").set(state);
+  const back=await db.doc("siteContent/published").get({source:"server"});
+  const live=back.exists?back.data():null;
+  if(!live||JSON.stringify(live.partnersOrder||[])!==JSON.stringify(state.partnersOrder||[])){
+   $("status").textContent="Publish sent but read-back does not match — press Publish again.";return false}
+  lastPublished=cloneState(state);$("status").textContent="Published ✓ "+state.updatedAt;return true}
  catch(e){$("status").textContent="Publish failed: "+e.message;return false}}
 $("publish").onclick=async()=>{
  const beforeLive=cloneState(lastPublished||state);
