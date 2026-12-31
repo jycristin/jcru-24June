@@ -4,7 +4,7 @@
 <style>body{font-family:system-ui;margin:0;background:#0e0e12;color:#eee}main{max-width:900px;margin:auto;padding:20px}
 button,input,select,textarea{font:inherit;padding:10px;border-radius:10px;border:1px solid #444;background:#1a1a22;color:#eee}
 button{cursor:pointer}.primary{background:#2a246b}.row{display:flex;gap:8px;align-items:center;background:#17171f;padding:10px;margin:6px 0;border-radius:12px}
-.row img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.grow{flex:1}small{color:#aaa}h2{margin-top:32px}.row.hidden-item{opacity:.55}.row.hidden-item select{opacity:1}@media(max-width:760px){.row{flex-wrap:wrap}.row input,.row select{flex:1 1 160px}}</style></head>
+.row img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.row img.partner-thumb,.row img.logo-preview{width:auto;max-width:170px;height:56px;aspect-ratio:auto;object-fit:contain;background:#f4f4f6;padding:6px;box-sizing:border-box}input[type=file]{max-width:230px}.drag-handle{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:10px 8px;color:#999;font-size:18px;line-height:1}.drag-handle:active{cursor:grabbing}.row.dragging{opacity:.85;box-shadow:0 8px 24px rgba(0,0,0,.5);position:relative;z-index:2}.grow{flex:1}small{color:#aaa}h2{margin-top:32px}.row.hidden-item{opacity:.55}.row.hidden-item select{opacity:1}@media(max-width:760px){.row{flex-wrap:wrap}.row input,.row select{flex:1 1 160px}}</style></head>
 <body><main><h1>Jcru Site Admin</h1><p id="status">Checking sign-in…</p>
 <button id="login" class="primary" hidden>Sign in with Google</button>
 <button id="logout" hidden>Sign out</button>
@@ -65,14 +65,66 @@ function visField(){const sel=document.createElement("select");sel.setAttribute(
 function upsertItem(page,id,data,visible){let v=visibilityEntry(page,id);
  if(v){delete v.kind;Object.assign(v,data,{visible})}else state.addedVideos.push({id,page,...data,visible});
  const key=ORDER_KEYS[page];if(!state[key].includes(id))state[key].unshift(id)}
+
+const MAX_LOGO_CHARS=300000; // ~225 KB stored; keeps published doc well under Firestore 1 MiB
+async function processLogoFile(file){
+ if(!file)throw new Error("Choose a logo file");
+ if(file.size>5*1024*1024)throw new Error("Logo is over 5 MB — choose a smaller file");
+ const ext=(file.name.split(".").pop()||"").toLowerCase();
+ if(ext==="svg"||file.type==="image/svg+xml"){
+  const text=await file.text();
+  const doc=new DOMParser().parseFromString(text,"image/svg+xml");
+  if(doc.querySelector("parsererror")||!doc.querySelector("svg"))throw new Error("That SVG could not be read");
+  doc.querySelectorAll("script,foreignObject,iframe,object,embed,link,animate,set").forEach(e=>e.remove());
+  doc.querySelectorAll("*").forEach(e=>{[...e.attributes].forEach(a=>{
+   const n=a.name.toLowerCase(),v=a.value.trim();
+   if(n.startsWith("on")||((n==="href"||n.endsWith(":href"))&&!v.startsWith("#"))||/javascript:|url\s*\(/i.test(v))e.removeAttribute(a.name)})});
+  const out="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(doc.querySelector("svg")));
+  if(out.length>MAX_LOGO_CHARS)throw new Error("SVG is too large after cleaning — simplify it or upload PNG/WebP");
+  return out}
+ if(!["png","jpg","jpeg","webp"].includes(ext)&&!file.type.startsWith("image/"))
+  throw new Error("Upload a PNG, JPG, WebP or SVG logo");
+ const bmp=await createImageBitmap(file).catch(()=>null);
+ let img=bmp;
+ if(!img){img=new Image();const u=URL.createObjectURL(file);
+  await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("That image could not be read"));img.src=u});
+  URL.revokeObjectURL(u)}
+ const iw=img.width,ih=img.height;
+ if(!iw||!ih)throw new Error("That image could not be read");
+ let scale=Math.min(1,1000/iw,400/ih);
+ for(let attempt=0;attempt<8;attempt++){
+  const c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(iw*scale));c.height=Math.max(1,Math.round(ih*scale));
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  for(const [type,q] of [["image/webp",.92],["image/png",undefined]]){
+   const out=c.toDataURL(type,q);
+   if(out.startsWith("data:"+type)&&out.length<=MAX_LOGO_CHARS)return out}
+  scale*=.7}
+ throw new Error("Logo is still too large after compression — upload a simpler/smaller logo")}
 function addForm(page){
  const wrap=document.createElement("div");wrap.hidden=true;wrap.className="row add-form";
  const vis=visField(),add=document.createElement("button");add.className="primary";add.textContent="Add";
  if(page==="partners"){
-  const name=field("input","Partner / company name"),logo=field("input","Logo URL or path (assets/images/brand/name.svg)");
-  add.onclick=()=>{if(!name.value.trim()||!logo.value.trim()){alert("Enter partner name and logo URL/path");return}
-   upsertItem(page,slugify(name.value),{title:name.value.trim(),logoUrl:logo.value.trim()},vis.value==="reveal");render()};
-  wrap.append(name,logo,vis,add);
+  const name=field("input","Partner / company name"),logo=field("input","…or logo URL / path (assets/images/brand/name.svg)");
+  const file=document.createElement("input");file.type="file";
+  file.accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg";
+  file.setAttribute("aria-label","Upload partner logo");
+  const preview=document.createElement("img");preview.className="logo-preview";preview.alt="Logo preview";preview.hidden=true;
+  const note=document.createElement("small");note.textContent="Upload logo (PNG/JPG/WebP/SVG, max 5 MB, auto-compressed)";
+  let uploadedLogo="";
+  file.onchange=async()=>{const f=file.files[0];uploadedLogo="";preview.hidden=true;
+   if(!f){note.textContent="Upload logo (PNG/JPG/WebP/SVG, max 5 MB, auto-compressed)";return}
+   add.disabled=true;note.textContent="Processing logo…";
+   try{uploadedLogo=await processLogoFile(f);preview.src=uploadedLogo;preview.hidden=false;
+    note.textContent="Logo ready ✓ ("+Math.round(uploadedLogo.length*3/4/1024)+" KB stored)";
+    if(!name.value.trim())name.value=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").trim()}
+   catch(e){file.value="";note.textContent=e.message}
+   add.disabled=false};
+  add.onclick=()=>{const logoUrl=uploadedLogo||logo.value.trim();
+   if(!name.value.trim()||!logoUrl){alert("Enter partner name and upload a logo (or paste a logo URL/path)");return}
+   if(!slugify(name.value)){alert("Enter a partner name with letters or numbers");return}
+   upsertItem(page,slugify(name.value),{title:name.value.trim(),logoUrl},vis.value==="reveal");render()};
+  wrap.append(name,file,preview,note,logo,vis,add);
  }else if(page==="testimonials"){
   const name=field("input","Name"),role=field("input","Role / company"),quote=field("textarea","Testimonial quote");
   add.onclick=()=>{if(!name.value.trim()||!quote.value.trim()){alert("Enter name and testimonial quote");return}
@@ -87,14 +139,54 @@ function addForm(page){
   wrap.append(yt,title,cat,vis,add);
  }
  return wrap}
+
+function makeDraggable(row,page,key){
+ const handle=document.createElement("span");handle.className="drag-handle";handle.textContent="⠿";
+ handle.title="Drag to reorder";handle.setAttribute("aria-label","Drag to reorder");
+ handle.onpointerdown=e=>{
+  if(e.button!==undefined&&e.button!==0)return;
+  e.preventDefault();
+  const parent=row.parentNode,startY=e.clientY,startTop=row.getBoundingClientRect().top;
+  let moved=false,curTransform=0;
+  try{handle.setPointerCapture(e.pointerId)}catch(_){}
+  const move=ev=>{
+   const dy=ev.clientY-startY;
+   if(!moved&&Math.abs(dy)<4)return;
+   moved=true;row.classList.add("dragging");
+   const sibs=[...parent.querySelectorAll(".row[data-key]")].filter(r=>r!==row);
+   for(const sib of sibs){
+    const rect=sib.getBoundingClientRect(),mid=rect.top+rect.height/2;
+    if(ev.clientY<mid&&row.compareDocumentPosition(sib)&Node.DOCUMENT_POSITION_FOLLOWING){parent.insertBefore(row,sib);break}
+    if(ev.clientY>mid&&row.compareDocumentPosition(sib)&Node.DOCUMENT_POSITION_PRECEDING){parent.insertBefore(row,sib.nextSibling);break}}
+   curTransform+=(startTop+dy)-row.getBoundingClientRect().top;
+   row.style.transform="translateY("+curTransform+"px)";
+  };
+  const up=()=>{
+   handle.removeEventListener("pointermove",move);
+   handle.removeEventListener("pointerup",up);
+   handle.removeEventListener("pointercancel",up);
+   row.classList.remove("dragging");row.style.transform="";
+   if(moved){
+    state[key]=[...parent.querySelectorAll(".row[data-key]")].map(r=>r.dataset.key);
+    render()}
+  };
+  handle.addEventListener("pointermove",move);
+  handle.addEventListener("pointerup",up);
+  handle.addEventListener("pointercancel",up);
+ };
+ return handle}
 function section(title,page,thumb){const key=ORDER_KEYS[page],d=document.createElement("div");
  const h=document.createElement("h2");h.textContent=title;d.appendChild(h);
  const form=addForm(page),toggle=document.createElement("button");toggle.className="primary";
  toggle.textContent="Add to "+title;toggle.onclick=()=>{form.hidden=!form.hidden};
  d.append(toggle,form);
  (state[key]||[]).forEach((k,i)=>{const r=document.createElement("div");
-  r.className="row"+(isHidden(page,k)?" hidden-item":"");
+  r.className="row"+(isHidden(page,k)?" hidden-item":"");r.dataset.key=k;r.dataset.page=page;
+  r.appendChild(makeDraggable(r,page,key));
   if(thumb){const img=document.createElement("img");img.src="https://img.youtube.com/vi/"+k+"/hqdefault.jpg";img.alt="";r.appendChild(img)}
+  if(page==="partners"){const entry=visibilityEntry(page,k),seedP=seed.partner_logos.find(x=>x.logo_src.includes(k));
+   const src=(entry&&entry.logoUrl)||(seedP&&seedP.logo_src);
+   if(src){const img=document.createElement("img");img.className="partner-thumb";img.src=src;img.alt="";img.loading="lazy";r.appendChild(img)}}
   const span=document.createElement("span");span.className="grow";span.textContent=label(key,k);
   const small=document.createElement("small");small.textContent=k+(isHidden(page,k)?" · Hidden":"");
   span.append(document.createElement("br"),small);r.appendChild(span);
@@ -118,5 +210,7 @@ $("add").onclick=()=>{const m=$("yt").value.match(/(?:v=|youtu\.be\/|embed\/|^)(
  $("yt").value="";$("title").value="";render()};
 $("publish").onclick=async()=>{state.updatedAt=new Date().toISOString();
  state.updatedBy=firebase.auth().currentUser.email;
- await db.doc("siteContent/published").set(state);$("status").textContent="Published ✓ "+state.updatedAt};
+ if(JSON.stringify(state).length>950000){$("status").textContent="Too much uploaded-logo data to publish — remove/replace a large logo first.";return}
+ try{await db.doc("siteContent/published").set(state);$("status").textContent="Published ✓ "+state.updatedAt}
+ catch(e){$("status").textContent="Publish failed: "+e.message}};
 </script></body></html>

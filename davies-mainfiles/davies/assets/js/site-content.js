@@ -92,7 +92,7 @@
         var img = document.createElement("img");
         img.src = v.logoUrl; img.alt = v.title || ""; img.loading = "lazy"; img.decoding = "async";
         img.setAttribute("data-partner-id", v.id);
-        img.style.cssText = "height:120px;width:auto;border:none;display:inline-block";
+        img.style.cssText = "height:120px;width:auto;max-width:360px;object-fit:contain;border:none;display:inline-block";
         parent.appendChild(img); imgs.push(img);
       });
     });
@@ -103,7 +103,7 @@
       });
     });
     var partnerHidden = hiddenIds(d.addedVideos, "partners");
-    document.querySelectorAll("img[src*='assets/images/brand/']").forEach(function (img) {
+    document.querySelectorAll("img[src*='assets/images/brand/'], img[data-partner-id]").forEach(function (img) {
       var slug = img.getAttribute("data-partner-id") || img.getAttribute("src").split("/").pop().replace(".svg", "");
       if (partnerHidden.includes(slug)) img.style.display = "none";
     });
