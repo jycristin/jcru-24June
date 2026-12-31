@@ -1,0 +1,22 @@
+# Jcru Studio
+
+> Bengaluru-based corporate video production studio helping brands, agencies and enterprises communicate through corporate films, event videos, motion graphics and AI-driven visual storytelling.
+
+## Services
+- Corporate films and brand films
+- Event videos, event welcome AVs and LED backdrop content
+- Employee story videos and internal communication videos
+- Explainer videos and product films
+- Motion graphics and animation
+- AI-assisted video production
+
+## Pages
+- [Home](https://jcru.in/): corporate video production house in Bangalore
+- [Corporate Video Production](https://jcru.in/corporate-video-production.html): portfolio of corporate films, explainer videos and event videos
+- [Synthesia Video](https://jcru.in/synthesia.html): AI-driven corporate video showcase
+- [Instagram Downloads](https://jcru.in/downloads.html): free tools shared on Instagram, including a fix for Premiere Pro exports stuck on Encoding Preprocessing / XMP processing
+
+## Contact
+- Email: hey@jcru.in
+- Phone: +91 80868 22448
+- Location: Yeswanthpur, Bengaluru, Karnataka, India
