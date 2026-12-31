@@ -1,45 +1,11 @@
 <!DOCTYPE html>
-<html lang="en-IN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Instagram Downloads | Jcru Studio</title>
 <meta name="description" content="Free tools from Jcru Studio, as shared on Instagram. Fix Premiere Pro exports stuck on Encoding Preprocessing / XMP processing.">
-<meta name="keywords" content="Premiere Pro export stuck XMP processing, Encoding Preprocessing fix, remove XMP metadata MP4, Media Encoder hangs exporting, free Premiere Pro tools macOS, Jcru Studio company profile, mobile phone shooting guidelines, webcam guidelines">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-<meta property="og:site_name" content="Jcru Studio">
-<meta property="og:locale" content="en_IN">
-<link rel="canonical" href="https://jcru.in/downloads.html">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://jcru.in/downloads.html">
-<meta property="og:title" content="Instagram Downloads | Jcru Studio">
-<meta property="og:description" content="Free tools from Jcru Studio, as shared on Instagram. Fix Premiere Pro exports stuck on Encoding Preprocessing / XMP processing.">
-<meta property="og:image" content="https://jcru.in/assets/images/logo/jcru-logo.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Instagram Downloads | Jcru Studio">
-<meta name="twitter:description" content="Free tools from Jcru Studio, as shared on Instagram. Fix Premiere Pro exports stuck on Encoding Preprocessing / XMP processing.">
-<meta name="twitter:image" content="https://jcru.in/assets/images/logo/jcru-logo.png">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": "https://jcru.in/downloads.html#webpage",
-  "name": "Instagram Downloads | Jcru Studio",
-  "url": "https://jcru.in/downloads.html",
-  "inLanguage": "en-IN",
-  "description": "Free tools from Jcru Studio, as shared on Instagram. Fix Premiere Pro exports stuck on Encoding Preprocessing / XMP processing.",
-  "keywords": "Premiere Pro export stuck XMP processing, Encoding Preprocessing fix, remove XMP metadata MP4, Media Encoder hangs exporting, free Premiere Pro tools macOS, Jcru Studio company profile, mobile phone shooting guidelines, webcam guidelines",
-  "publisher": {"@type": "Organization", "name": "Jcru Studio", "url": "https://jcru.in/"},
-  "mainEntity": {
-    "@type": "SoftwareApplication",
-    "name": "Jcru XMP Clean Tools for Premiere Pro",
-    "applicationCategory": "MultimediaApplication",
-    "operatingSystem": "macOS",
-    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
-    "description": "Free macOS tools that find MP4 clips carrying large XMP edit-history metadata and remove it without re-rendering, fixing Premiere Pro and Media Encoder exports stuck on Encoding Preprocessing / Performing XMP processing."
-  }
-}
-</script>
+<meta name="robots" content="noindex, nofollow">
 <style>
   :root{--bg:#0b0b10;--card:#16161f;--line:#262633;--text:#f2f2f5;--muted:#a7a7b5;--accent:#5b6cff}
   *{box-sizing:border-box}
@@ -81,7 +47,7 @@
     <h2>Jcru Studio PDFs</h2>
     <p>Our company profile and shooting guidelines, free to download.</p>
     <p><button class="btn pdfBtn" type="button" data-file="Company_Profile_JCRU_STUDIO.pdf">Company Profile (PDF)</button></p>
-    <p><button class="btn pdfBtn" type="button" data-file="Mobile_Phone_shooting_Guidelines.pdf">Mobile Phone Shooting Guidelines (PDF)</button></p>
+    <p><button class="btn pdfBtn" type="button" data-file="Mobile_Phone_shooting_Guidelines.pdf" data-parts="3">Mobile Phone Shooting Guidelines (PDF)</button></p>
     <p style="margin-bottom:0"><button class="btn pdfBtn" type="button" data-file="Webcam_Guidelines_Jcru_Studio.pdf">Webcam Guidelines (PDF)</button></p>
   </section>
 
@@ -188,9 +154,11 @@ document.querySelectorAll('.pdfBtn').forEach(function(btn){
   btn.addEventListener('click',function(){
     var file=btn.getAttribute('data-file'),label=btn.textContent;
     btn.disabled=true;btn.textContent='Preparing…';
-    fetch('downloads/'+file+'.b64').then(function(r){
-      if(!r.ok)throw new Error(file);return r.text();
-    }).then(function(b64){
+    var parts=parseInt(btn.getAttribute('data-parts')||'1',10),urls=[];
+    for(var p=0;p<parts;p++)urls.push('downloads/'+file+'.b64'+(parts>1?'.part0'+p:''));
+    Promise.all(urls.map(function(u){
+      return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.text();});
+    })).then(function(chunks){return chunks.join('');}).then(function(b64){
       var bin=atob(b64.replace(/\s+/g,'')),bytes=new Uint8Array(bin.length);
       for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
       var a=document.createElement('a');
